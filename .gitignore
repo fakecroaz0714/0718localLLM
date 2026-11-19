@@ -1,0 +1,82 @@
+# Python & Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Apple Silicon & macOS System Files
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Model Weights, Large Checkpoints & Local Model Caches
+*.gguf
+*.bin
+*.pt
+*.pth
+*.onnx
+*.safetensors
+models/
+huggingface_cache/
+.cache/
+
+# Local Vector Indices & Serialized Stores
+data/indices/*.bin
+data/indices/*.faiss
+data/indices/*.pkl
+data/indices/docstore.json
+!data/indices/.gitkeep
+
+# Ingestion Data & Private User Documents
+data/raw_documents/*
+!data/raw_documents/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Evaluation Artifacts & Local Telemetry Database
+*.db
+*.sqlite
+*.sqlite3
+data/evaluation/eval_results.json
+!data/evaluation/.gitkeep
+!data/evaluation/test_queries.json
+
+# IDE & Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+.project
+.pydevproject
+
+# Testing & Coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Logs & Telemetry
+logs/
+*.log

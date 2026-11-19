@@ -1,0 +1,42 @@
+# ==============================================================================
+# AEG-RAG: Initial Development Dependencies (Phase 1)
+# Hardware Target: Apple Silicon M4, 16GB Unified Memory, macOS, Python 3.11.18
+# ==============================================================================
+
+# Core Application & Configuration
+pydantic>=2.7.0,<3.0.0
+PyYAML>=6.0.1
+python-dotenv>=1.0.1
+loguru>=0.7.2
+
+# Hardware & System Telemetry (Apple Silicon Unified Memory & Latency Profiling)
+psutil>=5.9.8
+
+# Document Parsing & Ingestion (Lightweight initial tools)
+PyMuPDF>=1.24.0          # High-performance local PDF text & metadata extraction
+tiktoken>=0.7.0          # Token counting & bounded chunk windowing
+
+# Development, Quality & Testing
+pytest>=8.2.0
+pytest-cov>=5.0.0
+black>=24.4.0
+flake8>=7.0.0
+
+# ------------------------------------------------------------------------------
+# Staged Dependencies for Upcoming Phases (Do not install yet):
+# ------------------------------------------------------------------------------
+# Phase 2: Vector Search & Lexical Retrieval
+#   faiss-cpu>=1.8.0      # Apple Silicon Accelerate/NEON vector indexing
+#   rank-bm25>=0.2.2      # Inverted index BM25 lexical search
+#   sentence-transformers>=3.0.0 # BGE-small embeddings & MiniLM reranker on MPS
+#   torch>=2.3.0          # Apple Silicon Metal Performance Shaders (MPS)
+#
+# Phase 4: Local LLM Generation
+#   ollama>=0.2.0         # Local Ollama client for Qwen3-4B
+#
+# Phase 5: NLI Verification
+#   transformers>=4.41.0  # Lightweight NLI inference (DeBERTa-v3 / DistilRoBERTa)
+#
+# Phase 7: UI & Dashboard
+#   streamlit>=1.35.0     # Interactive web application and telemetry dashboard
+# ==============================================================================
