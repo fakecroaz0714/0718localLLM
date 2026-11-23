@@ -1,0 +1,123 @@
+{
+  "inventory_metadata": {
+    "phase": "AEG-RAG Phase 7B.6A",
+    "title": "Document Discovery and Ground-Truth Evaluation Inventory",
+    "project": "Resource-Aware Adaptive Retrieval-Augmented Generation on Apple Silicon",
+    "scanned_directory": "data/raw_documents/",
+    "generated_at": "2026-11-20T17:32:00Z"
+  },
+  "documents": [
+    {
+      "filename": "bct2marks.pdf",
+      "filepath": "data/raw_documents/bct2marks.pdf",
+      "sha256": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b",
+      "file_size_bytes": 105650,
+      "page_count": 5,
+      "subject_domain": "Blockchain Technologies & Distributed Ledger Systems",
+      "content_classification": "answer_bearing",
+      "question_count": 35,
+      "answer_count": 35,
+      "unit_coverage": [
+        "UNIT I: Blockchain Fundamentals (Pages 1-1, Q1-Q20)",
+        "UNIT II: Blocks and Consensus (Pages 2-2, Q21-Q35)",
+        "UNIT III: Cryptography and Security (Pages 3-3, Q41-Q54)",
+        "UNIT IV: Mining and Transactions (Pages 4-4, Q60-Q77)",
+        "UNIT V: Blockchain Applications (Pages 5-5, Q81-Q94)"
+      ],
+      "text_extraction_quality": "excellent_digital",
+      "total_extracted_characters": 8933,
+      "total_extracted_words": 1244,
+      "scanned_or_empty_pages": [],
+      "suitability_for_qa_eval": "highly_suitable",
+      "suitability_rationale": "Contains concise, exam-ready, authoritative answers paired directly with defined headings across all five curriculum units. High lexical clarity and clear factual boundaries.",
+      "evaluation_limitations": [
+        "Concise 2-mark format limits long-form multi-paragraph factual generation testing.",
+        "Single-domain coverage (Blockchain only); does not assess cross-domain generalization.",
+        "Contains zero genuine intra-document factual contradictions; conflicting evidence scenarios must be tested via comparative paradigms."
+      ],
+      "chunk_statistics": {
+        "total_chunks": 5,
+        "chunk_strategy": "page_aligned_sentence_sliding_window",
+        "average_tokens_per_chunk": 348.4,
+        "chunk_id_pattern": "f1988cf8d8fa_{page}_0"
+      }
+    },
+    {
+      "filename": "22EBAD53_Blockchain and Technology Question Bank.docx.pdf",
+      "filepath": "data/raw_documents/22EBAD53_Blockchain and Technology Question Bank.docx.pdf",
+      "sha256": "a1b9db11464ebb0021bbbe3645f4061bb2bbf930a085e4e510a17554d7ec41dd",
+      "file_size_bytes": 351474,
+      "page_count": 12,
+      "subject_domain": "Blockchain Technologies (VELS Institute Course Question Bank)",
+      "content_classification": "questions_only",
+      "question_count": 195,
+      "answer_count": 0,
+      "unit_coverage": [
+        "Part A: 2-Mark Short Questions (100 questions across Units I-V)",
+        "Part B: 16-Mark Detailed Questions (95 questions across Units I-V)"
+      ],
+      "text_extraction_quality": "good_digital_with_empty_tail",
+      "total_extracted_characters": 20627,
+      "total_extracted_words": 2980,
+      "scanned_or_empty_pages": [12],
+      "suitability_for_qa_eval": "unsuitable_for_factual_verification",
+      "suitability_rationale": "Contains 195 academic exam prompts without answers or explanatory text. Ground-truth factual evidence cannot be extracted. Suitable only as query generation seed or retrieval negative-distractor testing.",
+      "evaluation_limitations": [
+        "Lacks explanatory text required to support or verify generated claims.",
+        "Page 12 is nearly empty (4 whitespace characters) and flagged as scanned/empty.",
+        "Cannot be used as an answer-bearing corpus without external answer fabrication."
+      ],
+      "chunk_statistics": {
+        "total_chunks": 13,
+        "chunk_strategy": "standard_sliding_window"
+      }
+    },
+    {
+      "filename": "22EBAD53_Blockchain and Technology Question Bank.docx(1).pdf",
+      "filepath": "data/raw_documents/22EBAD53_Blockchain and Technology Question Bank.docx(1).pdf",
+      "sha256": "a1b9db11464ebb0021bbbe3645f4061bb2bbf930a085e4e510a17554d7ec41dd",
+      "file_size_bytes": 351474,
+      "page_count": 12,
+      "subject_domain": "Blockchain Technologies (Duplicate File)",
+      "content_classification": "redundant_duplicate",
+      "question_count": 195,
+      "answer_count": 0,
+      "unit_coverage": ["Identical to 22EBAD53_Blockchain and Technology Question Bank.docx.pdf"],
+      "text_extraction_quality": "identical_duplicate",
+      "total_extracted_characters": 20627,
+      "total_extracted_words": 2980,
+      "scanned_or_empty_pages": [12],
+      "suitability_for_qa_eval": "unsuitable_redundant",
+      "suitability_rationale": "Exact bit-for-bit duplicate clone of 22EBAD53_Blockchain and Technology Question Bank.docx.pdf (SHA-256 identical).",
+      "evaluation_limitations": ["Redundant duplicate artifact."]
+    }
+  ],
+  "expansion_feasibility_analysis": {
+    "total_unique_documents": 2,
+    "total_answer_bearing_documents": 1,
+    "target_answer_bearing_documents": "3 to 5",
+    "total_questions_in_answer_bearing_corpus": 35,
+    "preserved_regression_benchmark_questions": 8,
+    "new_annotated_expansion_questions_v1": 24,
+    "status": "INSUFFICIENT_CORPUS_FOR_MULTI_DOMAIN_BENCHMARK",
+    "strict_stopping_condition_triggered": true,
+    "stopping_rationale": "The repository contains only one answer-bearing document (bct2marks.pdf) in a single subject domain (Blockchain). Fabricating additional documents or sourcing unverified web texts is strictly prohibited by AEG-RAG guidelines.",
+    "required_additional_documents": [
+      {
+        "recommended_domain": "Operating Systems & Concurrency",
+        "format_specification": "Answer-bearing PDF (10-30 pages) containing technical definitions, list questions, and procedural descriptions.",
+        "target_questions_to_extract": 12
+      },
+      {
+        "recommended_domain": "Computer Networks & Distributed Protocols",
+        "format_specification": "Answer-bearing PDF (10-30 pages) containing protocol mechanisms, header formats, and comparison tables.",
+        "target_questions_to_extract": 12
+      },
+      {
+        "recommended_domain": "Database Management & Transaction Processing",
+        "format_specification": "Answer-bearing PDF (10-30 pages) containing ACID properties, indexing algorithms, and concurrency control.",
+        "target_questions_to_extract": 12
+      }
+    ]
+  }
+}

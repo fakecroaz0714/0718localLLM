@@ -1,0 +1,50 @@
+{
+  "timestamp_iso": "2026-11-21T15:03:18Z",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "macos_version": "27.0.1",
+  "machine": "arm64",
+  "processor": "arm",
+  "python_version": "3.11.18",
+  "cpu_count_logical": 10,
+  "cpu_count_physical": 10,
+  "total_memory_gb": 16.0,
+  "available_memory_gb": 2.69,
+  "torch_version": "2.15.0",
+  "mps_available": true,
+  "mps_built": true,
+  "dataset_hash_verified": "1b725051038723289c4fa96eb6432553133a1c1b9a29623886e8b7ba055250e9",
+  "git_commit": "e85e96dddd2c1648341a7a5ea0fd9ca961aa67e0",
+  "git_dirty": true,
+  "models": {
+    "llm_model": "qwen3:4b",
+    "llm_backend": "Ollama local Metal",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "nli_model": "cross-encoder/nli-distilroberta-base"
+  },
+  "package_versions": {
+    "torch": "2.15.0",
+    "psutil": "7.2.2",
+    "transformers": "5.23.0",
+    "sentence_transformers": "6.3.0",
+    "faiss": "1.16.0",
+    "rank_bm25": "installed"
+  },
+  "run_id": "ablation_no_reranking",
+  "configuration": {
+    "name": "ablation_no_reranking",
+    "description": "Adaptive routing with cross-encoder reranking disabled; generation and verification retained.",
+    "retrieval_mode": "adaptive",
+    "routing_enabled": true,
+    "reranking_enabled": false,
+    "generation_enabled": true,
+    "verification_enabled": true,
+    "nli_enabled": true,
+    "evidence_bundling_enabled": true,
+    "default_top_k": 5,
+    "rerank_candidate_k": null,
+    "ablation_scope": "Isolates the marginal accuracy contribution of cross-encoder reranking over unreranked adaptive routing."
+  },
+  "total_questions_in_run": 49,
+  "is_dry_run": false
+}

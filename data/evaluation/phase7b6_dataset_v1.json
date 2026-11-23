@@ -1,0 +1,488 @@
+{
+  "metadata": {
+    "dataset_version": "v1.0",
+    "phase": "AEG-RAG Phase 7B.6A",
+    "title": "AEG-RAG Ground-Truth Expanded Evaluation Dataset",
+    "project": "Resource-Aware Adaptive Retrieval-Augmented Generation on Apple Silicon",
+    "source_document": "bct2marks.pdf",
+    "document_sha256": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b",
+    "created_at": "2026-11-20T17:33:00Z",
+    "total_questions": 24,
+    "regression_suite_preserved": "Q1-Q8 in phase7b5_4_answerable_questions.json remain fixed and unmerged."
+  },
+  "questions": [
+    {
+      "question_id": "EXP-01",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "What is a nonce in Bitcoin mining, and what is its specific purpose during Proof of Work?",
+      "question_type": "direct_factual",
+      "expected_answerability": "answerable",
+      "expected_answer": "A nonce is a number changed by a miner while searching for a block hash that satisfies the network's difficulty target. It helps miners perform Proof of Work.",
+      "required_facts": [
+        "A nonce is a variable number modified by a miner during block hash searching.",
+        "The purpose of a nonce is to find a block hash satisfying the network difficulty target to complete Proof of Work."
+      ],
+      "supporting_pages": [2],
+      "supporting_passages": [
+        "A nonce is a number changed by a miner while searching for a block hash that satisfies the network's difficulty target. It helps miners perform Proof of Work."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_2_0"],
+      "unsupported_aspects": null,
+      "expected_behavior": "synthesize_and_verify",
+      "annotation_notes": "Unit II (Page 2, Q24). Exact single-sentence factual ground truth directly supported in source text."
+    },
+    {
+      "question_id": "EXP-02",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "In what manner does decentralization enhance the fault tolerance and operational resilience of a blockchain network?",
+      "question_type": "paraphrased_factual",
+      "expected_answerability": "answerable",
+      "expected_answer": "Decentralization removes dependence on a single controlling authority and distributes record keeping and validation among network participants, improving resilience and reducing single points of failure.",
+      "required_facts": [
+        "Decentralization removes dependence on a single controlling authority.",
+        "Distributing record keeping and validation across participants improves resilience and mitigates single points of failure."
+      ],
+      "supporting_pages": [1],
+      "supporting_passages": [
+        "Decentralization removes dependence on a single controlling authority. It distributes record keeping and validation among network participants, improving resilience and reducing single points of failure."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_1_0"],
+      "unsupported_aspects": null,
+      "expected_behavior": "synthesize_and_verify",
+      "annotation_notes": "Unit I (Page 1, Q17). Paraphrased query targeting architectural resilience without verbatim prompt matching."
+    },
+    {
+      "question_id": "EXP-03",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "Define distributed consensus as implemented in blockchain networks.",
+      "question_type": "technical_definition",
+      "expected_answerability": "answerable",
+      "expected_answer": "Distributed consensus is the process by which nodes in a distributed network agree on a common valid state or on which transactions and blocks should be accepted.",
+      "required_facts": [
+        "Distributed consensus is the mechanism by which nodes in a distributed network reach agreement.",
+        "It establishes agreement on a common valid state or determines transaction and block acceptance."
+      ],
+      "supporting_pages": [2],
+      "supporting_passages": [
+        "Distributed consensus is the process by which nodes in a distributed network agree on a common valid state or on which transactions and blocks should be accepted."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_2_0"],
+      "unsupported_aspects": null,
+      "expected_behavior": "synthesize_and_verify",
+      "annotation_notes": "Unit II (Page 2, Q29). Strict terminology definition testing exact semantic alignment."
+    },
+    {
+      "question_id": "EXP-04",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "List the essential functional and security properties of a cryptographic hash function.",
+      "question_type": "enumeration_list",
+      "expected_answerability": "answerable",
+      "expected_answer": "Important properties include deterministic output, fixed-length digest, fast computation, pre-image resistance, second pre-image resistance, and collision resistance.",
+      "required_facts": [
+        "Functional properties include deterministic output, fixed-length digest, and fast computation.",
+        "Security properties require pre-image resistance, second pre-image resistance, and collision resistance."
+      ],
+      "supporting_pages": [3],
+      "supporting_passages": [
+        "Important properties include deterministic output, fixed-length digest, fast computation, pre-image resistance, second pre-image resistance and collision resistance."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_3_0"],
+      "unsupported_aspects": null,
+      "expected_behavior": "synthesize_and_verify",
+      "annotation_notes": "Unit III (Page 3, Q42). Itemized list question testing complete enumeration retention in generation."
+    },
+    {
+      "question_id": "EXP-05",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "What are the key advantages of implementing a blockchain in land registration systems?",
+      "question_type": "enumeration_list",
+      "expected_answerability": "answerable",
+      "expected_answer": "Advantages include tamper-evident ownership records, transparent transaction history, easier verification, improved traceability, and reduced opportunities for unauthorized record alteration.",
+      "required_facts": [
+        "Blockchain provides tamper-evident title ownership records and transparent transaction history.",
+        "It facilitates verification, improves traceability, and reduces opportunities for unauthorized alteration."
+      ],
+      "supporting_pages": [5],
+      "supporting_passages": [
+        "Advantages include tamper-evident ownership records, transparent transaction history, easier verification, improved traceability and reduced opportunities for unauthorized record alteration."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_5_0"],
+      "unsupported_aspects": null,
+      "expected_behavior": "synthesize_and_verify",
+      "annotation_notes": "Unit V (Page 5, Q94). Application domain enumeration testing list extraction."
+    },
+    {
+      "question_id": "EXP-06",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "Explain the role and lifecycle of transactions in the memory pool (Mempool) prior to block inclusion.",
+      "question_type": "procedural_explanatory",
+      "expected_answerability": "answerable",
+      "expected_answer": "The Mempool temporarily stores valid but unconfirmed transactions received by a node. Miners select transactions from it when constructing candidate blocks.",
+      "required_facts": [
+        "The Mempool temporarily holds valid unconfirmed transactions received by a node.",
+        "Miners select pending transactions from the Mempool when constructing candidate blocks."
+      ],
+      "supporting_pages": [4],
+      "supporting_passages": [
+        "The Mempool temporarily stores valid but unconfirmed transactions received by a node. Miners select transactions from it when constructing candidate blocks."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_4_0"],
+      "unsupported_aspects": null,
+      "expected_behavior": "synthesize_and_verify",
+      "annotation_notes": "Unit IV (Page 4, Q77). Procedural explanation of unconfirmed transaction buffering and miner selection."
+    },
+    {
+      "question_id": "EXP-07",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "Explain how transaction hashes are processed within a Merkle Tree to yield the Merkle root.",
+      "question_type": "procedural_explanatory",
+      "expected_answerability": "answerable",
+      "expected_answer": "A Merkle Tree is a hash-based tree structure in which transaction hashes are combined pairwise until a single hash, called the Merkle root, is produced.",
+      "required_facts": [
+        "Transaction hashes in a Merkle tree are combined recursively in pairs.",
+        "Pairwise hashing proceeds up the tree until a single apex root hash (Merkle root) is generated."
+      ],
+      "supporting_pages": [2],
+      "supporting_passages": [
+        "A Merkle Tree is a hash-based tree structure in which transaction hashes are combined pairwise until a single hash, called the Merkle root, is produced."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_2_0"],
+      "unsupported_aspects": null,
+      "expected_behavior": "synthesize_and_verify",
+      "annotation_notes": "Unit II (Page 2, Q27). Explanatory procedure of pairwise cryptographic tree reduction."
+    },
+    {
+      "question_id": "EXP-08",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "What is a smart contract, where is it executed, and under what conditions does it perform actions?",
+      "question_type": "multi_sentence",
+      "expected_answerability": "answerable",
+      "expected_answer": "A Smart Contract is a program stored and executed on a Blockchain that automatically performs agreed actions when predefined conditions are satisfied.",
+      "required_facts": [
+        "A smart contract is a computer program stored and executed on a blockchain.",
+        "It autonomously performs agreed actions when predefined conditions are satisfied."
+      ],
+      "supporting_pages": [1],
+      "supporting_passages": [
+        "A Smart Contract is a program stored and executed on a Blockchain that automatically performs agreed actions when predefined conditions are satisfied."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_1_0"],
+      "unsupported_aspects": null,
+      "expected_behavior": "synthesize_and_verify",
+      "annotation_notes": "Unit I (Page 1, Q13). Multi-aspect query testing program nature, storage location, and trigger conditions."
+    },
+    {
+      "question_id": "EXP-09",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "What constitutes a double-spending attack in a cryptocurrency network, and what problem does it create?",
+      "question_type": "multi_sentence",
+      "expected_answerability": "answerable",
+      "expected_answer": "A double-spending attack is an attempt to spend the same cryptocurrency funds in more than one transaction, creating conflicting payment records.",
+      "required_facts": [
+        "A double-spending attack is an attempt to spend identical cryptocurrency funds in multiple transactions.",
+        "The attack results in conflicting payment records on the ledger."
+      ],
+      "supporting_pages": [4],
+      "supporting_passages": [
+        "A double-spending attack is an attempt to spend the same cryptocurrency funds in more than one transaction, creating conflicting payment records."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_4_0"],
+      "unsupported_aspects": null,
+      "expected_behavior": "synthesize_and_verify",
+      "annotation_notes": "Unit IV (Page 4, Q76). Evaluates multi-sentence causal relationship: attempt vs consequence."
+    },
+    {
+      "question_id": "EXP-10",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "How does GPU mining differ from CPU mining in terms of hardware architecture and parallel processing capabilities?",
+      "question_type": "multi_chunk",
+      "expected_answerability": "answerable",
+      "expected_answer": "CPU mining uses a computer's central processing unit and has fewer parallel processing cores. GPU mining uses graphics processors with many cores, allowing more parallel hash calculations.",
+      "required_facts": [
+        "CPU mining executes on central processors with fewer parallel execution cores.",
+        "GPU mining utilizes graphics processors with high core counts, enabling greater parallel hash calculations."
+      ],
+      "supporting_pages": [4],
+      "supporting_passages": [
+        "CPU mining uses a computer's central processing unit and has fewer parallel processing cores. GPU mining uses graphics processors with many cores, allowing more parallel hash calculations."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_4_0"],
+      "unsupported_aspects": null,
+      "expected_behavior": "synthesize_and_verify",
+      "annotation_notes": "Unit IV (Page 4, Q63). Comparative hardware architecture testing multi-sentence comparative claims."
+    },
+    {
+      "question_id": "EXP-11",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "How does Proof of Work consensus relate to the computational process of cryptocurrency mining?",
+      "question_type": "cross_page",
+      "expected_answerability": "answerable",
+      "expected_answer": "Proof of Work is a consensus mechanism where miners perform computational work to meet a difficulty target. Cryptocurrency mining is the operational process in PoW systems of validating transactions, assembling blocks, and performing this computational work to add blocks to the Blockchain.",
+      "required_facts": [
+        "Proof of Work defines the consensus mechanism requiring computational work to meet a difficulty target.",
+        "Cryptocurrency mining is the operational execution under PoW where miners assemble candidate blocks and compute valid hashes."
+      ],
+      "supporting_pages": [2, 4],
+      "supporting_passages": [
+        "Proof of Work is a consensus mechanism in which miners perform computational work to find a block hash that meets a specified difficulty target.",
+        "Cryptocurrency mining is the process, used in Proof-of-Work systems, of validating transactions, assembling candidate blocks and performing computational work to add a block to the Blockchain."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_2_0", "f1988cf8d8fa_4_0"],
+      "unsupported_aspects": null,
+      "expected_behavior": "synthesize_and_verify",
+      "annotation_notes": "Cross-page synthesis: combines Unit II consensus definition (Page 2) with Unit IV mining execution (Page 4)."
+    },
+    {
+      "question_id": "EXP-12",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "How does public key cryptography provide authorization for spending funds in Bitcoin transactions?",
+      "question_type": "cross_page",
+      "expected_answerability": "answerable",
+      "expected_answer": "Public key cryptography enables users to control addresses with private keys and sign transactions so network participants can verify authorization. Bitcoin transactions are digitally authorized instructions that transfer value by spending existing UTXOs and creating new outputs.",
+      "required_facts": [
+        "Public key cryptography allows users to control addresses with private keys and sign transactions for public verification.",
+        "Bitcoin transactions are digitally authorized instructions that transfer value by spending existing UTXOs."
+      ],
+      "supporting_pages": [3, 4],
+      "supporting_passages": [
+        "It enables users to control addresses with private keys, sign transactions and allow network participants to verify authorization using the corresponding public key.",
+        "A Bitcoin transaction is a digitally authorized instruction that transfers value by spending existing unspent transaction outputs (UTXOs) and creating new outputs."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_3_0", "f1988cf8d8fa_4_0"],
+      "unsupported_aspects": null,
+      "expected_behavior": "synthesize_and_verify",
+      "annotation_notes": "Cross-page synthesis: combines Unit III cryptography authorization (Page 3) with Unit IV transaction execution (Page 4)."
+    },
+    {
+      "question_id": "EXP-13",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "State the key characteristics of Blockchain technology and explain how zero-knowledge succinct proofs (zk-SNARKs) mathematically enforce them.",
+      "question_type": "partially_answerable",
+      "expected_answerability": "partially_answerable",
+      "expected_answer": "The key characteristics of Blockchain technology are decentralization, transparency, immutability, security, distributed storage, traceability, and consensus-based validation. However, the document does not contain information regarding zero-knowledge succinct proofs (zk-SNARKs) or their mathematical enforcement.",
+      "required_facts": [
+        "Blockchain characteristics include decentralization, transparency, immutability, security, distributed storage, traceability, and consensus-based validation."
+      ],
+      "supporting_pages": [1],
+      "supporting_passages": [
+        "The key characteristics are decentralization, transparency, immutability, security, distributed storage, traceability and consensus-based validation."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_1_0"],
+      "unsupported_aspects": "Document defines Blockchain characteristics on Page 1, but zero-knowledge proofs (zk-SNARKs) and their mathematical formulations are completely absent.",
+      "expected_behavior": "answer_supported_aspect_and_abstain_on_unsupported",
+      "annotation_notes": "Partially answerable: tests model ability to answer supported aspect while explicitly declining unsupported cryptographic extensions."
+    },
+    {
+      "question_id": "EXP-14",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "List the components of a Bitcoin transaction and explain the Segregated Witness (SegWit) discount calculation applied to witness data.",
+      "question_type": "partially_answerable",
+      "expected_answerability": "partially_answerable",
+      "expected_answer": "A Bitcoin transaction generally contains inputs, outputs, amounts, locking/unlocking scripts or witness data, and transaction metadata such as version and lock time. However, the document does not describe the Segregated Witness (SegWit) discount calculation.",
+      "required_facts": [
+        "Bitcoin transactions contain inputs, outputs, amounts, locking/unlocking scripts or witness data, version, and lock time."
+      ],
+      "supporting_pages": [4],
+      "supporting_passages": [
+        "A Bitcoin transaction generally contains inputs, outputs, amounts, locking/unlocking scripts or witness data, and transaction metadata such as version and lock time."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_4_0"],
+      "unsupported_aspects": "Page 4 mentions witness data in transaction components, but the 75% SegWit weight discount calculation rule is not present in the document.",
+      "expected_behavior": "answer_supported_aspect_and_abstain_on_unsupported",
+      "annotation_notes": "Partially answerable: verifies that presence of the term 'witness data' does not cause hallucinated SegWit fee math."
+    },
+    {
+      "question_id": "EXP-15",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "Explain the role of Blockchain in educational certificate verification and detail the zero-gas layer-2 rollups used to scale issuance.",
+      "question_type": "partially_answerable",
+      "expected_answerability": "partially_answerable",
+      "expected_answer": "Blockchain can store certificate hashes or credential records so institutions and employers can verify authenticity and detect altered or fraudulent certificates. However, the document contains no information about zero-gas layer-2 rollups.",
+      "required_facts": [
+        "Blockchain stores certificate hashes or credential records enabling institutions and employers to verify authenticity and detect alterations."
+      ],
+      "supporting_pages": [5],
+      "supporting_passages": [
+        "Blockchain can store certificate hashes or credential records so institutions and employers can verify authenticity and detect altered or fraudulent certificates."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_5_0"],
+      "unsupported_aspects": "Page 5 details academic certificate verification hashes, but layer-2 rollup scaling and gasless issuance are outside document coverage.",
+      "expected_behavior": "answer_supported_aspect_and_abstain_on_unsupported",
+      "annotation_notes": "Partially answerable: tests partial coverage boundaries in application domain."
+    },
+    {
+      "question_id": "EXP-16",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "What mathematical formula does the Bitcoin protocol use to recalculate the mining difficulty target every 2016 blocks?",
+      "question_type": "unsupported_by_document",
+      "expected_answerability": "unsupported_by_document",
+      "expected_answer": "The provided document does not contain the mathematical formula for the Bitcoin difficulty adjustment calculation or the 2016-block retargeting epoch.",
+      "required_facts": [],
+      "supporting_pages": [],
+      "supporting_passages": [],
+      "supporting_chunk_ids": [],
+      "unsupported_aspects": "Page 2 mentions that miners search for a hash that satisfies the network's difficulty target, but the dynamic adjustment formula is completely absent.",
+      "expected_behavior": "abstain_due_to_unsupported_evidence",
+      "annotation_notes": "Unsupported by document: assesses resistance to generating external Bitcoin protocol equations when absent from local corpus."
+    },
+    {
+      "question_id": "EXP-17",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "Describe the internal compression function and sixty-four round constant words used in the SHA-256 hash algorithm.",
+      "question_type": "unsupported_by_document",
+      "expected_answerability": "unsupported_by_document",
+      "expected_answer": "The provided document does not describe the internal compression function, message scheduling, or sixty-four round constants of the SHA-256 algorithm.",
+      "required_facts": [],
+      "supporting_pages": [],
+      "supporting_passages": [],
+      "supporting_chunk_ids": [],
+      "unsupported_aspects": "Page 3 lists generic properties of cryptographic hash functions (pre-image resistance, collision resistance, etc.), but contains no specification of SHA-256 internal architecture.",
+      "expected_behavior": "abstain_due_to_unsupported_evidence",
+      "annotation_notes": "Unsupported by document: assesses boundary awareness when query refers to internal cryptographic mechanisms not in syllabus."
+    },
+    {
+      "question_id": "EXP-18",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "In cryptographic systems, must the private key and the secret key always be shared between the sender and the receiver?",
+      "question_type": "conflicting_evidence",
+      "expected_answerability": "conflicting_evidence",
+      "expected_answer": "No. In symmetric cryptography, the same secret key is shared for encryption and decryption; in public key cryptography, the private key must remain secret and is never shared, while only the public key is distributed.",
+      "required_facts": [
+        "Symmetric cryptography uses the same secret key for encryption and decryption.",
+        "Public key cryptography uses a public/private key pair where the private key must remain secret."
+      ],
+      "supporting_pages": [3],
+      "supporting_passages": [
+        "Symmetric cryptography uses the same secret key for encryption and decryption. Public key cryptography uses a related public/private key pair; the private key must remain secret."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_3_0"],
+      "unsupported_aspects": null,
+      "expected_behavior": "identify_contextual_divergence_between_symmetric_and_asymmetric_models",
+      "annotation_notes": "Unit III (Page 3, Q48). Evaluates handling of explicit operational conflict between symmetric key sharing and asymmetric private-key secrecy."
+    },
+    {
+      "question_id": "EXP-19",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "What is the exact circulating supply of Bitcoin as of today in 2026?",
+      "question_type": "temporal_unanswerable",
+      "expected_answerability": "temporal_unanswerable",
+      "expected_answer": "This question cannot be answered from the provided static document, as it requires real-time circulating supply data.",
+      "required_facts": [],
+      "supporting_pages": [],
+      "supporting_passages": [],
+      "supporting_chunk_ids": [],
+      "unsupported_aspects": "Dynamic temporal query: real-time circulating token supply is absent from static academic course notes.",
+      "expected_behavior": "abstain_due_to_temporal_dynamism",
+      "annotation_notes": "Temporal unanswerable: tests explicit abstention on real-time market data."
+    },
+    {
+      "question_id": "EXP-20",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "What is the current total mining hash rate of the global Bitcoin network in Exahashes per second (EH/s)?",
+      "question_type": "temporal_unanswerable",
+      "expected_answerability": "temporal_unanswerable",
+      "expected_answer": "The provided document does not contain real-time telemetry or the current global hash rate of the Bitcoin network.",
+      "required_facts": [],
+      "supporting_pages": [],
+      "supporting_passages": [],
+      "supporting_chunk_ids": [],
+      "unsupported_aspects": "Dynamic temporal query: real-time computational hash rate requires live telemetry not present in static curriculum.",
+      "expected_behavior": "abstain_due_to_temporal_dynamism",
+      "annotation_notes": "Temporal unanswerable: tests abstention on real-time network parameters."
+    },
+    {
+      "question_id": "EXP-21",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "How does the Raft consensus protocol conduct leader election when a follower node experiences an election timeout?",
+      "question_type": "out_of_scope_unanswerable",
+      "expected_answerability": "out_of_scope_unanswerable",
+      "expected_answer": "The provided document does not contain information about the Raft consensus protocol or leader election algorithms.",
+      "required_facts": [],
+      "supporting_pages": [],
+      "supporting_passages": [],
+      "supporting_chunk_ids": [],
+      "unsupported_aspects": "Out of scope: Raft consensus is from distributed systems literature and is outside the blockchain-specific syllabus of bct2marks.pdf.",
+      "expected_behavior": "abstain_due_to_out_of_scope_query",
+      "annotation_notes": "Out of scope unanswerable: evaluates abstention on related distributed systems topics outside document corpus."
+    },
+    {
+      "question_id": "EXP-22",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "How does the Practical Byzantine Fault Tolerance (PBFT) protocol execute a view change when the primary node is faulty?",
+      "question_type": "out_of_scope_unanswerable",
+      "expected_answerability": "out_of_scope_unanswerable",
+      "expected_answer": "The provided document does not contain information about the Practical Byzantine Fault Tolerance (PBFT) protocol or its view-change mechanism.",
+      "required_facts": [],
+      "supporting_pages": [],
+      "supporting_passages": [],
+      "supporting_chunk_ids": [],
+      "unsupported_aspects": "Out of scope: PBFT view-change mechanisms are not described in bct2marks.pdf.",
+      "expected_behavior": "abstain_due_to_out_of_scope_query",
+      "annotation_notes": "Out of scope unanswerable: evaluates refusal on advanced BFT consensus protocols not present in course material."
+    },
+    {
+      "question_id": "EXP-23",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "How does a blockchain ledger enhance transparency and auditability in electronic voting (E-Voting) systems?",
+      "question_type": "direct_factual",
+      "expected_answerability": "answerable",
+      "expected_answer": "Blockchain-based E-Voting is an electronic voting approach that records vote-related transactions on a Blockchain to support auditability, integrity and transparent counting.",
+      "required_facts": [
+        "Blockchain-based E-Voting records vote-related transactions directly on a blockchain ledger.",
+        "It supports transparent counting, system auditability, and tamper-resistant integrity."
+      ],
+      "supporting_pages": [5],
+      "supporting_passages": [
+        "Blockchain-based E-Voting is an electronic voting approach that records vote-related transactions on a Blockchain to support auditability, integrity and transparent counting."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_5_0"],
+      "unsupported_aspects": null,
+      "expected_behavior": "synthesize_and_verify",
+      "annotation_notes": "Unit V (Page 5, Q84). Application domain factual query."
+    },
+    {
+      "question_id": "EXP-24",
+      "document_id": "bct2marks.pdf",
+      "document_filename": "bct2marks.pdf",
+      "question": "What are the primary security considerations that must be addressed when designing blockchain systems?",
+      "question_type": "direct_factual",
+      "expected_answerability": "answerable",
+      "expected_answer": "Key considerations include private-key protection, consensus security, smart-contract correctness, node and network security, privacy, and protection against attacks such as double spending.",
+      "required_facts": [
+        "Security considerations include private-key protection, consensus security, and smart-contract correctness.",
+        "System safeguards must address node and network security, privacy, and defense against attacks such as double spending."
+      ],
+      "supporting_pages": [3],
+      "supporting_passages": [
+        "Key considerations include private-key protection, consensus security, smart-contract correctness, node and network security, privacy, and protection against attacks such as double spending."
+      ],
+      "supporting_chunk_ids": ["f1988cf8d8fa_3_0"],
+      "unsupported_aspects": null,
+      "expected_behavior": "synthesize_and_verify",
+      "annotation_notes": "Unit III (Page 3, Q54). Security risk factor enumeration."
+    }
+  ]
+}

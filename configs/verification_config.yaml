@@ -1,0 +1,40 @@
+# ==============================================================================
+# AEG-RAG Phase 7B.3: Natural Language Inference Verification Configuration
+# Target Platform: Apple Silicon (MacBook Air M4, 16 GB Unified Memory)
+# ==============================================================================
+
+model:
+  name: "cross-encoder/nli-distilroberta-base"
+  max_sequence_length: 512
+  dtype: "float32"
+
+token_budget:
+  max_sequence_length: 512
+  policy: "reject_without_silent_truncation"
+  exceeded_verdict: "token_budget_exceeded"
+
+device:
+  preferred: "mps"
+  allow_cpu_fallback: true
+
+inference:
+  batch_size: 4
+  max_candidates_per_claim: 3
+
+# Provisional verdict classification thresholds (uncalibrated prior to labelled dataset evaluation)
+thresholds:
+  status: "provisional"
+  entailment_threshold: 0.70
+  contradiction_threshold: 0.70
+  neutral_threshold: 0.50
+  conflict_entailment_threshold: 0.65
+  conflict_contradiction_threshold: 0.65
+
+conflict_resolution:
+  policy: "strict_conflict_precedence"
+  allow_max_entailment_override: false
+  deduplicate_identical_chunks: true
+
+lifecycle:
+  lazy_load: true
+  auto_unload: false

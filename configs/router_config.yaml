@@ -1,0 +1,30 @@
+# ==============================================================================
+# AEG-RAG Adaptive Retrieval Router Configuration
+# Target Platform: Apple Silicon (MacBook Air M4, 16 GB Unified Memory)
+# ==============================================================================
+
+# Retrieval top-k defaults per strategy
+strategy_defaults:
+  dense_top_k: 10
+  sparse_top_k: 10
+  hybrid_top_k: 5
+  rerank_candidate_k: 10
+  final_top_k: 5
+  rrf_k: 60
+
+# Heuristic feature extraction thresholds
+feature_thresholds:
+  exact_term_ratio_threshold: 0.5
+  rerank_min_tokens: 6
+  short_query_max_tokens: 3
+
+# Resource awareness constraints and budgets
+resource_budgets:
+  max_process_rss_mb: 2048.0
+  default_latency_budget_ms: 250.0
+  min_latency_budget_for_rerank_ms: 60.0
+  allow_reranker_cold_start: false
+
+# Policy behavioral flags
+policy_flags:
+  prefer_hybrid_on_ambiguity: true

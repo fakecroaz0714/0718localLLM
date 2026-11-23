@@ -1,0 +1,14 @@
+{
+  "name": "ablation_no_reranking",
+  "description": "Adaptive routing with cross-encoder reranking disabled; generation and verification retained.",
+  "retrieval_mode": "adaptive",
+  "routing_enabled": true,
+  "reranking_enabled": false,
+  "generation_enabled": true,
+  "verification_enabled": true,
+  "nli_enabled": true,
+  "evidence_bundling_enabled": true,
+  "default_top_k": 5,
+  "rerank_candidate_k": null,
+  "ablation_scope": "Isolates the marginal accuracy contribution of cross-encoder reranking over unreranked adaptive routing."
+}

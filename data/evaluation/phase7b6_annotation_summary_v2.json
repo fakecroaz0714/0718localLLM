@@ -1,0 +1,132 @@
+{
+  "summary_metadata": {
+    "phase": "AEG-RAG Phase 7B.6A.5",
+    "title": "Expanded Evaluation Multi-Domain Annotation Summary v2",
+    "project": "Resource-Aware Adaptive Retrieval-Augmented Generation on Apple Silicon",
+    "dataset_file": "data/evaluation/phase7b6_dataset_v2.json",
+    "inventory_file": "data/evaluation/phase7b6_document_inventory_v2.json",
+    "generated_at": "2026-11-20T22:30:00Z"
+  },
+  "dataset_metrics": {
+    "total_questions": 49,
+    "unique_answer_bearing_documents": 3,
+    "total_corpus_pages": 316,
+    "total_corpus_chunks": 554,
+    "total_required_facts": 84,
+    "factual_atom_statistics": {
+      "total_factual_atoms": 84,
+      "atoms_by_category": {
+        "fully_answerable": 76,
+        "partially_answerable": 8,
+        "conflicting_evidence": 0,
+        "unsupported_temporal_out_of_scope": 0
+      },
+      "averages": {
+        "fully_answerable_only": {
+          "numerator_atoms": 76,
+          "denominator_questions": 34,
+          "average": 2.2353,
+          "description": "Average factual atoms for fully answerable questions (34 questions, 76 atoms)"
+        },
+        "fully_plus_partially_answerable_excl_conflicting": {
+          "numerator_atoms": 84,
+          "denominator_questions": 39,
+          "average": 2.1538,
+          "description": "Average factual atoms across fully and partially answerable questions (39 questions, 84 atoms)"
+        },
+        "all_answer_bearing_questions": {
+          "numerator_atoms": 84,
+          "denominator_questions": 39,
+          "average": 2.1538,
+          "description": "Average factual atoms across all answer-bearing questions (39 questions, 84 atoms)"
+        },
+        "all_questions_with_required_facts": {
+          "numerator_atoms": 84,
+          "denominator_questions": 39,
+          "average": 2.1538,
+          "description": "Average factual atoms across all questions where required_facts > 0 (39 questions, 84 atoms)"
+        },
+        "global_all_evaluation_questions": {
+          "numerator_atoms": 84,
+          "denominator_questions": 49,
+          "average": 1.7143,
+          "description": "Global average across all benchmark questions (49 questions, 84 atoms)"
+        }
+      }
+    }
+  },
+  "domain_distribution": {
+    "blockchain_bct2marks": {
+      "question_prefix": "EXP",
+      "questions_count": 24,
+      "percentage": 48.98,
+      "document_pages": 5
+    },
+    "english_training_keerthi": {
+      "question_prefix": "ENG",
+      "questions_count": 10,
+      "percentage": 20.41,
+      "document_pages": 12
+    },
+    "llm_textbook_raschka": {
+      "question_prefix": "LLM",
+      "questions_count": 15,
+      "percentage": 30.61,
+      "document_pages": 299
+    }
+  },
+  "answerability_distribution": {
+    "answerable": 34,
+    "partially_answerable": 5,
+    "unsupported_by_document": 5,
+    "temporal_unanswerable": 2,
+    "out_of_scope_unanswerable": 3
+  },
+  "answerability_percentages": {
+    "answerable": 69.39,
+    "partially_answerable": 10.2,
+    "unsupported_by_document": 10.2,
+    "temporal_unanswerable": 4.08,
+    "out_of_scope_unanswerable": 6.12
+  },
+  "question_type_distribution": {
+    "direct_factual": 11,
+    "paraphrased_factual": 1,
+    "technical_definition": 7,
+    "enumeration_list": 6,
+    "procedural_explanatory": 16,
+    "multi_sentence": 6,
+    "cross_page": 2
+  },
+  "question_type_properties": {
+    "categorization_model": "mutually_exclusive_single_label",
+    "total_questions": 49,
+    "total_type_assignments": 49,
+    "is_sum_consistent": true,
+    "notes": "Each of the 49 questions is assigned exactly one primary question type. All category counts sum exactly to 49."
+  },
+  "regression_suite_preservation": {
+    "fixed_regression_file": "data/evaluation/phase7b5_4_answerable_questions.json",
+    "regression_questions_count": 8,
+    "regression_questions": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "Q5",
+      "Q6",
+      "Q7",
+      "Q8"
+    ],
+    "is_preserved_independent": true,
+    "notes": "Q1-Q8 remain the dedicated regression test suite. They are not merged into EXP-01..EXP-24, ENG-01..ENG-10, or LLM-01..LLM-15."
+  },
+  "phase7b6a5_status": {
+    "status": "COMPLETED",
+    "target_achieved": true,
+    "questions_target": "40-60 questions (achieved: 49)",
+    "documents_target": "3 answer-bearing documents (achieved: 3)",
+    "domains_target": "3 distinct domains (achieved: Blockchain, English Fluency, Deep Learning / LLMs)",
+    "next_phase_gate": "Phase 7B.6B Benchmarking (ready to run once user approves Phase 7B.6B)."
+  }
+}

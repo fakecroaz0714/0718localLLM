@@ -1,0 +1,206 @@
+{
+  "inventory_metadata": {
+    "phase": "AEG-RAG Phase 7B.6A.5",
+    "title": "Expanded Evaluation Multi-Document Inventory v2",
+    "project": "Resource-Aware Adaptive Retrieval-Augmented Generation on Apple Silicon",
+    "inventory_version": "v2.0",
+    "audit_timestamp": "2026-11-20T22:30:00Z",
+    "total_documents_cataloged": 5,
+    "answer_bearing_documents_count": 3,
+    "questions_only_documents_count": 2
+  },
+  "documents": [
+    {
+      "filename": "bct2marks.pdf",
+      "filepath": "data/raw_documents/bct2marks.pdf",
+      "sha256": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b",
+      "file_size_bytes": 105650,
+      "page_count": 5,
+      "subject_domain": "Blockchain Technologies & Distributed Ledger Systems",
+      "content_classification": "answer_bearing",
+      "question_count": 35,
+      "answer_count": 35,
+      "unit_coverage": [
+        "UNIT I: Blockchain Fundamentals (Pages 1-1, Q1-Q20)",
+        "UNIT II: Blocks and Consensus (Pages 2-2, Q21-Q35)",
+        "UNIT III: Cryptography and Security (Pages 3-3, Q41-Q54)",
+        "UNIT IV: Mining and Transactions (Pages 4-4, Q60-Q77)",
+        "UNIT V: Blockchain Applications (Pages 5-5, Q81-Q94)"
+      ],
+      "text_extraction_quality": "excellent_digital",
+      "total_extracted_characters": 8933,
+      "total_extracted_words": 1244,
+      "scanned_or_empty_pages": [],
+      "suitability_for_qa_eval": "highly_suitable",
+      "suitability_rationale": "Contains concise, exam-ready, authoritative answers paired directly with defined headings across all five curriculum units. High lexical clarity and clear factual boundaries.",
+      "evaluation_limitations": [
+        "Concise 2-mark format limits long-form multi-paragraph factual generation testing.",
+        "Single-domain coverage (Blockchain only); does not assess cross-domain generalization.",
+        "Contains zero genuine intra-document factual contradictions; conflicting evidence scenarios must be tested via comparative paradigms."
+      ],
+      "chunk_statistics": {
+        "total_chunks": 5,
+        "chunk_strategy": "page_aligned_sentence_sliding_window",
+        "average_tokens_per_chunk": 348.4,
+        "chunk_id_pattern": "f1988cf8d8fa_{page}_0"
+      }
+    },
+    {
+      "filename": "keerthiEnglishclass.pdf",
+      "filepath": "data/raw_documents/keerthiEnglishclass.pdf",
+      "sha256": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8",
+      "file_size_bytes": 353527,
+      "page_count": 12,
+      "subject_domain": "English Fluency & Behavioral Interview Training",
+      "content_classification": "answer_bearing",
+      "question_count": 12,
+      "answer_count": 12,
+      "unit_coverage": [
+        "Goals & Golden Rules (Pages 1-2)",
+        "Daily Structure & Diagnostics (Pages 2-4)",
+        "Academic & Personal Experience Questions (Pages 4-6)",
+        "STAR Leadership, Conflict, & Failure Answers (Pages 7-8)",
+        "Why Should We Hire You, 5-Year Goals, & Salary (Page 9)",
+        "Mock Interview Structure & Fluency Drills (Pages 10-12)"
+      ],
+      "text_extraction_quality": "excellent_digital",
+      "total_extracted_characters": 19233,
+      "total_extracted_words": 3164,
+      "scanned_or_empty_pages": [],
+      "suitability_for_qa_eval": "highly_suitable",
+      "suitability_rationale": "High-quality pedagogical curriculum with explicit model answers, procedural drill menus, error logs, and multi-part interview answers across 12 pages.",
+      "evaluation_limitations": [
+        "Pedagogical and conversational focus rather than dense academic textbook format.",
+        "Short 12-page scope makes retrieval straightforward."
+      ],
+      "chunk_statistics": {
+        "total_chunks": 18,
+        "chunk_strategy": "page_aligned_sentence_sliding_window",
+        "average_tokens_per_chunk": 189.6,
+        "chunk_id_pattern": "0b0f02fdd24a_{page}_{idx}"
+      }
+    },
+    {
+      "filename": "llm book.pdf",
+      "filepath": "data/raw_documents/llm book.pdf",
+      "sha256": "e415ef08f2a2e894d14fe9e665d84e2e889d140c84f8ddf0a6ab897f6f07b9cf",
+      "file_size_bytes": 15438848,
+      "page_count": 299,
+      "subject_domain": "Large Language Model Architecture & Implementation (From Scratch)",
+      "content_classification": "answer_bearing",
+      "question_count": 25,
+      "answer_count": 25,
+      "unit_coverage": [
+        "Chapter 1: Understanding LLMs (Pages 23-38)",
+        "Chapter 2: Working with Text Data & Tokenization (Pages 39-71)",
+        "Chapter 3: Coding Attention Mechanisms (Pages 72-113)",
+        "Chapter 4: Implementing GPT from Scratch (Pages 114-149)",
+        "Chapter 5: Pretraining on Unlabeled Data (Pages 150-190)",
+        "Chapter 6: Fine-Tuning for Classification (Pages 191-225)",
+        "Chapter 7: Fine-Tuning to Follow Instructions (Pages 226-265)"
+      ],
+      "text_extraction_quality": "excellent_digital",
+      "total_extracted_characters": 571211,
+      "total_extracted_words": 83136,
+      "scanned_or_empty_pages": [
+        4,
+        8,
+        272
+      ],
+      "suitability_for_qa_eval": "highly_suitable",
+      "suitability_rationale": "Authoritative, mathematically and programmatically grounded textbook covering tokenization, attention, transformer blocks, pretraining, decoding, and fine-tuning with full PyTorch implementations.",
+      "evaluation_limitations": [
+        "Large 299-page scale creates substantial lexical distractor volume for retrieval.",
+        "Educational text contains code blocks and technical notation that require careful regex handling."
+      ],
+      "chunk_statistics": {
+        "total_chunks": 531,
+        "chunk_strategy": "page_aligned_sentence_sliding_window",
+        "average_tokens_per_chunk": 170.8,
+        "chunk_id_pattern": "0a377d708519_{page}_{idx}"
+      }
+    },
+    {
+      "filename": "22EBAD53_Blockchain and Technology Question Bank.docx.pdf",
+      "filepath": "data/raw_documents/22EBAD53_Blockchain and Technology Question Bank.docx.pdf",
+      "sha256": "a1b9db11464ebb0021bbbe3645f4061bb2bbf930a085e4e510a17554d7ec41dd",
+      "file_size_bytes": 351474,
+      "page_count": 12,
+      "subject_domain": "Blockchain Technologies (VELS Institute Course Question Bank)",
+      "content_classification": "questions_only",
+      "question_count": 195,
+      "answer_count": 0,
+      "unit_coverage": [
+        "Part A: 2-Mark Short Questions (100 questions across Units I-V)",
+        "Part B: 16-Mark Detailed Questions (95 questions across Units I-V)"
+      ],
+      "text_extraction_quality": "good_digital_with_empty_tail",
+      "total_extracted_characters": 20627,
+      "total_extracted_words": 2980,
+      "scanned_or_empty_pages": [
+        12
+      ],
+      "suitability_for_qa_eval": "unsuitable_for_factual_verification",
+      "suitability_rationale": "Contains 195 academic exam prompts without answers or explanatory text. Ground-truth factual evidence cannot be extracted. Suitable only as query generation seed or retrieval negative-distractor.",
+      "evaluation_limitations": [
+        "Lacks explanatory text required to support or verify generated claims.",
+        "Page 12 is nearly empty (4 whitespace characters) and flagged as scanned/empty.",
+        "Cannot be used as an answer-bearing corpus without external answer fabrication."
+      ],
+      "chunk_statistics": {
+        "total_chunks": 22,
+        "chunk_strategy": "page_aligned_sentence_sliding_window",
+        "average_tokens_per_chunk": 279.3,
+        "chunk_id_pattern": "bcfc111cada3_{page}_{idx}"
+      }
+    },
+    {
+      "filename": "dlpm 2 marks.pdf",
+      "filepath": "data/raw_documents/dlpm 2 marks.pdf",
+      "sha256": "d984163b702ab6e14cc5bd7f2f81f2512c3418394f15b1249b5aa6915ac2ef35",
+      "file_size_bytes": 29254,
+      "page_count": 2,
+      "subject_domain": "Deep Learning & Predictive Modelling",
+      "content_classification": "questions_only",
+      "question_count": 20,
+      "answer_count": 0,
+      "unit_coverage": [
+        "Unit I: Deep Learning Fundamentals (Page 1)",
+        "Unit II: Predictive Modeling & Optimization (Page 2)"
+      ],
+      "text_extraction_quality": "excellent_digital",
+      "total_extracted_characters": 2436,
+      "total_extracted_words": 382,
+      "scanned_or_empty_pages": [],
+      "suitability_for_qa_eval": "unsuitable_for_factual_qa",
+      "suitability_rationale": "Contains exam questions only without explanatory answers. Identical to the Phase 7B.5.1 question-bank finding: questions alone cannot provide factual evidence.",
+      "evaluation_limitations": [
+        "Contains zero answer text or factual explanations."
+      ],
+      "chunk_statistics": {
+        "total_chunks": 2,
+        "chunk_strategy": "page_aligned_sentence_sliding_window",
+        "average_tokens_per_chunk": 191.0,
+        "chunk_id_pattern": "b45aca1c80bd_{page}_{idx}"
+      }
+    }
+  ],
+  "corpus_composition_analysis": {
+    "answer_bearing_corpus": {
+      "document_count": 3,
+      "total_pages": 316,
+      "total_chunks": 554,
+      "domains": [
+        "Blockchain Technologies & Distributed Ledger Systems",
+        "English Fluency & Behavioral Interview Training",
+        "Large Language Model Architecture & Implementation (From Scratch)"
+      ]
+    },
+    "domain_imbalance_assessment": {
+      "bct2marks_page_share_percent": 1.58,
+      "keerthi_page_share_percent": 3.8,
+      "llm_book_page_share_percent": 94.62,
+      "imbalance_mitigation": "Evaluation metrics must report macro-averaged results across domains in addition to micro-averaged global metrics to avoid domination by the 299-page textbook."
+    }
+  }
+}

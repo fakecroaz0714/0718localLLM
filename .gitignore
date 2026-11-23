@@ -47,7 +47,8 @@ huggingface_cache/
 data/indices/*.bin
 data/indices/*.faiss
 data/indices/*.pkl
-data/indices/docstore.json
+data/indices/*.json
+data/*.json
 !data/indices/.gitkeep
 
 # Ingestion Data & Private User Documents

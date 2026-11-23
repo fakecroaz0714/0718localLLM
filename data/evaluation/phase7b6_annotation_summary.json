@@ -1,0 +1,71 @@
+{
+  "summary_metadata": {
+    "phase": "AEG-RAG Phase 7B.6A",
+    "title": "Expanded Evaluation Dataset Annotation Summary",
+    "project": "Resource-Aware Adaptive Retrieval-Augmented Generation on Apple Silicon",
+    "dataset_file": "data/evaluation/phase7b6_dataset_v1.json",
+    "generated_at": "2026-11-20T17:34:00Z"
+  },
+  "dataset_metrics": {
+    "total_questions": 24,
+    "unique_documents": 1,
+    "document_filename": "bct2marks.pdf",
+    "document_pages": 5,
+    "total_required_facts": 30,
+    "average_facts_per_answerable_question": 2.0
+  },
+  "answerability_distribution": {
+    "answerable": 14,
+    "partially_answerable": 3,
+    "unsupported_by_document": 2,
+    "conflicting_evidence": 1,
+    "temporal_unanswerable": 2,
+    "out_of_scope_unanswerable": 2
+  },
+  "answerability_percentages": {
+    "answerable": 58.33,
+    "partially_answerable": 12.5,
+    "unsupported_by_document": 8.33,
+    "conflicting_evidence": 4.17,
+    "temporal_unanswerable": 8.33,
+    "out_of_scope_unanswerable": 8.33
+  },
+  "question_type_distribution": {
+    "direct_factual": 4,
+    "paraphrased_factual": 1,
+    "technical_definition": 1,
+    "enumeration_list": 2,
+    "procedural_explanatory": 2,
+    "multi_sentence": 2,
+    "multi_chunk": 1,
+    "cross_page": 2,
+    "partially_answerable": 3,
+    "unsupported_by_document": 2,
+    "conflicting_evidence": 1,
+    "temporal_unanswerable": 2,
+    "out_of_scope_unanswerable": 2
+  },
+  "supporting_page_distribution": {
+    "page_1": 3,
+    "page_2": 3,
+    "page_3": 3,
+    "page_4": 3,
+    "page_5": 3,
+    "cross_page_pages_2_and_4": 1,
+    "cross_page_pages_3_and_4": 1,
+    "unsupported_no_pages": 7
+  },
+  "regression_suite_preservation": {
+    "fixed_regression_file": "data/evaluation/phase7b5_4_answerable_questions.json",
+    "regression_questions_count": 8,
+    "regression_questions": ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8"],
+    "is_preserved_independent": true,
+    "notes": "Q1-Q8 remain the dedicated regression test suite. They are not merged into EXP-01..EXP-24."
+  },
+  "strict_stopping_condition_status": {
+    "condition_triggered": true,
+    "reason": "Available corpus contains only 1 answer-bearing PDF (bct2marks.pdf), which is insufficient for a 3-5 document multi-domain benchmark (40-60 questions).",
+    "current_expansion_progress": "Constructed 24 high-quality ground-truth annotated questions for bct2marks.pdf covering all 12 requested categories.",
+    "missing_corpus_requirements": "Requires 2 to 4 additional answer-bearing PDFs (e.g. Operating Systems, Computer Networks, Database Management) to reach the 40-60 question target across diverse domains."
+  }
+}

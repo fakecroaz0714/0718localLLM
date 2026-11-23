@@ -1,0 +1,14 @@
+{
+  "name": "dense_baseline",
+  "description": "Dense FAISS retrieval with local LLM generation. No hybrid fusion, reranking, or NLI verification.",
+  "retrieval_mode": "dense",
+  "routing_enabled": false,
+  "reranking_enabled": false,
+  "generation_enabled": true,
+  "verification_enabled": false,
+  "nli_enabled": false,
+  "evidence_bundling_enabled": false,
+  "default_top_k": 5,
+  "rerank_candidate_k": null,
+  "ablation_scope": "Baseline dense semantic search without hybrid fusion, reranking, or verification."
+}

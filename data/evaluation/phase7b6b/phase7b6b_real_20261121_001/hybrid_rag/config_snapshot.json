@@ -1,0 +1,14 @@
+{
+  "name": "hybrid_rag",
+  "description": "BM25 + dense retrieval with RRF and local LLM generation. No reranking or NLI verification.",
+  "retrieval_mode": "hybrid",
+  "routing_enabled": false,
+  "reranking_enabled": false,
+  "generation_enabled": true,
+  "verification_enabled": false,
+  "nli_enabled": false,
+  "evidence_bundling_enabled": false,
+  "default_top_k": 5,
+  "rerank_candidate_k": null,
+  "ablation_scope": "Standard hybrid baseline (Dense + BM25 RRF) without routing, reranking, or verification."
+}

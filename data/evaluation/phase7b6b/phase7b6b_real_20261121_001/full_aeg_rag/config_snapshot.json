@@ -1,0 +1,14 @@
+{
+  "name": "full_aeg_rag",
+  "description": "Full adaptive routing with conditional reranking, local LLM generation, and claim-level NLI verification.",
+  "retrieval_mode": "adaptive",
+  "routing_enabled": true,
+  "reranking_enabled": true,
+  "generation_enabled": true,
+  "verification_enabled": true,
+  "nli_enabled": true,
+  "evidence_bundling_enabled": true,
+  "default_top_k": 5,
+  "rerank_candidate_k": 10,
+  "ablation_scope": "Full production pipeline against which all ablations are compared."
+}

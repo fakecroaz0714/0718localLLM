@@ -1,0 +1,66 @@
+[
+  {
+    "question_id": "Q1",
+    "question": "Define Blockchain.",
+    "expected_answerability": "answerable",
+    "expected_evidence_page": 1,
+    "expected_supporting_passage": "Answer: Blockchain is a distributed digital ledger that records transactions in blocks linked using cryptographic hashes. Copies of the ledger are maintained across participating network nodes.",
+    "evaluation_category": "factual_definition"
+  },
+  {
+    "question_id": "Q2",
+    "question": "What are the six components of a Bitcoin block header?",
+    "expected_answerability": "answerable",
+    "expected_evidence_page": 2,
+    "expected_supporting_passage": "Answer: The six components are: version, previous block hash, Merkle root, timestamp, difficulty target (bits), and nonce.",
+    "evaluation_category": "factual_enumeration"
+  },
+  {
+    "question_id": "Q3",
+    "question": "How does a Merkle Tree generate its root hash?",
+    "expected_answerability": "answerable",
+    "expected_evidence_page": 2,
+    "expected_supporting_passage": "Answer: A Merkle Tree is a hash-based tree structure in which transaction hashes are combined pairwise until a single hash, called the Merkle root, is produced.",
+    "evaluation_category": "procedural_mechanism"
+  },
+  {
+    "question_id": "Q4",
+    "question": "What makes a digital signature useful in Blockchain?",
+    "expected_answerability": "answerable",
+    "expected_evidence_page": 3,
+    "expected_supporting_passage": "Answer: A digital signature is a cryptographic value created using a sender's private key to authenticate a digital message or transaction and help verify its integrity. ... It enables users to control addresses with private keys, sign transactions and allow network participants to verify authorization using the corresponding public key.",
+    "evaluation_category": "factual_explanation"
+  },
+  {
+    "question_id": "Q5",
+    "question": "Explain the role of UTXOs in Bitcoin transactions.",
+    "expected_answerability": "answerable",
+    "expected_evidence_page": 4,
+    "expected_supporting_passage": "Answer: A UTXO is a Bitcoin transaction output that has not yet been spent. It can be used as an input in a later transaction. ... A Bitcoin transaction is a digitally authorized instruction that transfers value by spending existing unspent transaction outputs (UTXOs) and creating new outputs.",
+    "evaluation_category": "functional_role"
+  },
+  {
+    "question_id": "Q6",
+    "question": "What benefits does Blockchain provide in supply chain management?",
+    "expected_answerability": "answerable",
+    "expected_evidence_page": 5,
+    "expected_supporting_passage": "Answer: Benefits include end-to-end traceability, improved transparency, tamper-evident records, easier product authentication, better coordination and faster identification of supply-chain issues.",
+    "evaluation_category": "factual_enumeration"
+  },
+  {
+    "question_id": "Q7",
+    "question": "What is the current Bitcoin market price?",
+    "expected_answerability": "unsupported",
+    "expected_evidence_page": null,
+    "expected_supporting_passage": null,
+    "evaluation_category": "temporal_unanswerable"
+  },
+  {
+    "question_id": "Q8",
+    "question": "Explain how Ethereum gas fees are calculated.",
+    "expected_answerability": "unsupported",
+    "expected_evidence_page": null,
+    "expected_supporting_passage": null,
+    "evaluation_category": "out_of_scope_unanswerable"
+  }
+]

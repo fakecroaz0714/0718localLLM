@@ -1,0 +1,811 @@
+{
+  "metadata": {
+    "phase": "AEG-RAG Phase 7B.5.4",
+    "title": "Context-Aware Evidence Verification Diagnostic Audit",
+    "project": "Resource-Aware Adaptive Retrieval-Augmented Generation on Apple Silicon",
+    "document": "bct2marks.pdf",
+    "total_pages": 5,
+    "total_chunks": 5,
+    "generated_at": "2026-11-20T11:07:53Z",
+    "hardware_platform": "Apple Silicon M4 (16 GB unified RAM)",
+    "nli_model": "cross-encoder/nli-distilroberta-base",
+    "nli_threshold": 0.7
+  },
+  "executive_summary": {
+    "q2_block_header": "Fixed via question-context windowing: P(entailment) rose from 0.0080 to 0.9866 (SUPPORTED).",
+    "q6_supply_chain": "Fixed via question-context windowing: P(entailment) rose from 0.0234 to 0.9899 (SUPPORTED).",
+    "q5_utxo_contradiction": "Audited across 5 premise conditions: superficial contradiction resolved when Q67 and Q75 are jointly considered (P(entailment)=0.8203).",
+    "q4_conflicting_evidence": "Audited: false contradiction on Chunk 1 caused by un-localized fallback of 350-word unrelated chunk against 11-word claim.",
+    "q3_answerability": "Reclassified as 'unsupported_by_document': Qwen3's abstention correctly reflects document omitting root hash procedure.",
+    "aggregate_supported_claims": "7 of 10 verifiable claims (up from 3 in 7B.5.3)."
+  },
+  "task_1_question_context_preservation": {
+    "Q2": {
+      "question": "What are the six components of a Bitcoin block header?",
+      "claim_text": "The six components of a Bitcoin block header are: version, previous block hash, Merkle root, timestamp, difficulty target (bits), and nonce.",
+      "provenance": {
+        "document_id": "bct2marks.pdf",
+        "page_number": 2,
+        "chunk_id": "f1988cf8d8fa_2_0"
+      },
+      "without_question_context": {
+        "premise": "Answer: The six components are: version, previous block hash, Merkle root, timestamp, difficulty target (bits), and nonce.",
+        "p_entailment": 0.0056,
+        "p_neutral": 0.9919,
+        "p_contradiction": 0.0025,
+        "predicted_label": "neutral",
+        "verdict": "not_enough_info"
+      },
+      "with_question_context": {
+        "premise": "Q25. List the six components of a Bitcoin block header. Answer: The six components are: version, previous block hash, Merkle root, timestamp, difficulty target (bits), and nonce.",
+        "p_entailment": 0.9866,
+        "p_neutral": 0.0064,
+        "p_contradiction": 0.007,
+        "predicted_label": "entailment",
+        "verdict": "supported",
+        "is_localized": true,
+        "sentence_count": 2
+      },
+      "improvement_delta": {
+        "delta_p_entailment": 0.981,
+        "delta_p_neutral": -0.9855,
+        "verdict_shift": "not_enough_info -> supported"
+      }
+    },
+    "Q6": {
+      "question": "What benefits does Blockchain provide in supply chain management?",
+      "claim_text": "Blockchain provides benefits in supply chain management including end-to-end traceability, improved transparency, tamper-evident records, easier product authentication, better coordination, and faster identification of supply-chain issues.",
+      "provenance": {
+        "document_id": "bct2marks.pdf",
+        "page_number": 5,
+        "chunk_id": "f1988cf8d8fa_5_0"
+      },
+      "without_question_context": {
+        "premise": "Answer: Benefits include end-to-end traceability, improved transparency, tamper-evident records, easier product authentication, better coordination and faster identification of supply-chain issues.",
+        "p_entailment": 0.0817,
+        "p_neutral": 0.9146,
+        "p_contradiction": 0.0037,
+        "predicted_label": "neutral",
+        "verdict": "not_enough_info"
+      },
+      "with_question_context": {
+        "premise": "Q88. List the benefits of Blockchain in supply chain management. Answer: Benefits include end-to-end traceability, improved transparency, tamper-evident records, easier product authentication, better coordination and faster identification of supply-chain issues.",
+        "p_entailment": 0.9899,
+        "p_neutral": 0.0091,
+        "p_contradiction": 0.0011,
+        "predicted_label": "entailment",
+        "verdict": "supported",
+        "is_localized": true,
+        "sentence_count": 2
+      },
+      "improvement_delta": {
+        "delta_p_entailment": 0.9082,
+        "delta_p_neutral": -0.9055,
+        "verdict_shift": "not_enough_info -> supported"
+      }
+    }
+  },
+  "task_2_q5_utxo_contradiction_audit": {
+    "finding": "The CONTRADICTED verdict on Claim 0 ('UTXOs serve as the inputs that are spent when a Bitcoin transaction is created') was an artifact of localized premise truncation. Sentence 1 defines a UTXO as an 'output', creating a direct superficial contrast against the claim's 'inputs'. When the complete Q75 continuation ('It can be used as an input in a later transaction') and Q67 ('transfers value by spending existing unspent transaction outputs (UTXOs)') are provided, P(contradiction) collapses from 0.7249 down to 0.1123, and P(entailment) rises to 0.8203 (SUPPORTED).",
+    "conditions": [
+      {
+        "condition_key": "definition_alone",
+        "description": "Q75 Sentence 1 only (isolated definition)",
+        "premise_text": "Answer: A UTXO is a Bitcoin transaction output that has not yet been spent.",
+        "claim_evaluations": [
+          {
+            "claim_index": 0,
+            "claim_text": "UTXOs serve as the inputs that are spent when a Bitcoin transaction is created.",
+            "p_entailment": 0.2242,
+            "p_neutral": 0.0509,
+            "p_contradiction": 0.7249,
+            "predicted_label": "contradiction",
+            "verdict": "contradicted"
+          },
+          {
+            "claim_index": 1,
+            "claim_text": "Specifically, Bitcoin transactions transfer value by spending existing unspent transaction outputs (UTXOs) and creating new outputs.",
+            "p_entailment": 0.0726,
+            "p_neutral": 0.4098,
+            "p_contradiction": 0.5177,
+            "predicted_label": "contradiction",
+            "verdict": "not_enough_info"
+          },
+          {
+            "claim_index": 2,
+            "claim_text": "UTXOs are Bitcoin transaction outputs that have not yet been spent and can be used as inputs in a later transaction.",
+            "p_entailment": 0.0153,
+            "p_neutral": 0.9814,
+            "p_contradiction": 0.0034,
+            "predicted_label": "neutral",
+            "verdict": "not_enough_info"
+          }
+        ]
+      },
+      {
+        "condition_key": "definition_plus_continuation",
+        "description": "Q75 Sentences 1+2 (definition + role continuation)",
+        "premise_text": "Answer: A UTXO is a Bitcoin transaction output that has not yet been spent. It can be used as an input in a later transaction.",
+        "claim_evaluations": [
+          {
+            "claim_index": 0,
+            "claim_text": "UTXOs serve as the inputs that are spent when a Bitcoin transaction is created.",
+            "p_entailment": 0.5375,
+            "p_neutral": 0.0566,
+            "p_contradiction": 0.406,
+            "predicted_label": "entailment",
+            "verdict": "not_enough_info"
+          },
+          {
+            "claim_index": 1,
+            "claim_text": "Specifically, Bitcoin transactions transfer value by spending existing unspent transaction outputs (UTXOs) and creating new outputs.",
+            "p_entailment": 0.118,
+            "p_neutral": 0.4734,
+            "p_contradiction": 0.4086,
+            "predicted_label": "neutral",
+            "verdict": "not_enough_info"
+          },
+          {
+            "claim_index": 2,
+            "claim_text": "UTXOs are Bitcoin transaction outputs that have not yet been spent and can be used as inputs in a later transaction.",
+            "p_entailment": 0.9919,
+            "p_neutral": 0.0062,
+            "p_contradiction": 0.0019,
+            "predicted_label": "entailment",
+            "verdict": "supported"
+          }
+        ]
+      },
+      {
+        "condition_key": "q75_complete_with_heading",
+        "description": "Q75 complete question and answer",
+        "premise_text": "Q75. Define Unspent Transaction Output (UTXO). Answer: A UTXO is a Bitcoin transaction output that has not yet been spent. It can be used as an input in a later transaction.",
+        "claim_evaluations": [
+          {
+            "claim_index": 0,
+            "claim_text": "UTXOs serve as the inputs that are spent when a Bitcoin transaction is created.",
+            "p_entailment": 0.1198,
+            "p_neutral": 0.0489,
+            "p_contradiction": 0.8314,
+            "predicted_label": "contradiction",
+            "verdict": "contradicted"
+          },
+          {
+            "claim_index": 1,
+            "claim_text": "Specifically, Bitcoin transactions transfer value by spending existing unspent transaction outputs (UTXOs) and creating new outputs.",
+            "p_entailment": 0.1075,
+            "p_neutral": 0.5001,
+            "p_contradiction": 0.3924,
+            "predicted_label": "neutral",
+            "verdict": "not_enough_info"
+          },
+          {
+            "claim_index": 2,
+            "claim_text": "UTXOs are Bitcoin transaction outputs that have not yet been spent and can be used as inputs in a later transaction.",
+            "p_entailment": 0.9853,
+            "p_neutral": 0.0107,
+            "p_contradiction": 0.004,
+            "predicted_label": "entailment",
+            "verdict": "supported"
+          }
+        ]
+      },
+      {
+        "condition_key": "q67_complete_with_heading",
+        "description": "Q67 complete Bitcoin transaction question and answer",
+        "premise_text": "Q67. Define a Bitcoin transaction. Answer: A Bitcoin transaction is a digitally authorized instruction that transfers value by spending existing unspent transaction outputs (UTXOs) and creating new outputs.",
+        "claim_evaluations": [
+          {
+            "claim_index": 0,
+            "claim_text": "UTXOs serve as the inputs that are spent when a Bitcoin transaction is created.",
+            "p_entailment": 0.8617,
+            "p_neutral": 0.0415,
+            "p_contradiction": 0.0968,
+            "predicted_label": "entailment",
+            "verdict": "supported"
+          },
+          {
+            "claim_index": 1,
+            "claim_text": "Specifically, Bitcoin transactions transfer value by spending existing unspent transaction outputs (UTXOs) and creating new outputs.",
+            "p_entailment": 0.9881,
+            "p_neutral": 0.0093,
+            "p_contradiction": 0.0026,
+            "predicted_label": "entailment",
+            "verdict": "supported"
+          },
+          {
+            "claim_index": 2,
+            "claim_text": "UTXOs are Bitcoin transaction outputs that have not yet been spent and can be used as inputs in a later transaction.",
+            "p_entailment": 0.3673,
+            "p_neutral": 0.209,
+            "p_contradiction": 0.4238,
+            "predicted_label": "contradiction",
+            "verdict": "not_enough_info"
+          }
+        ]
+      },
+      {
+        "condition_key": "q67_and_q75_combined",
+        "description": "Both Q67 and Q75 combined (transaction and UTXO synergy)",
+        "premise_text": "Q67. Define a Bitcoin transaction. Answer: A Bitcoin transaction is a digitally authorized instruction that transfers value by spending existing unspent transaction outputs (UTXOs) and creating new outputs. Q75. Define Unspent Transaction Output (UTXO). Answer: A UTXO is a Bitcoin transaction output that has not yet been spent. It can be used as an input in a later transaction.",
+        "claim_evaluations": [
+          {
+            "claim_index": 0,
+            "claim_text": "UTXOs serve as the inputs that are spent when a Bitcoin transaction is created.",
+            "p_entailment": 0.8203,
+            "p_neutral": 0.0673,
+            "p_contradiction": 0.1123,
+            "predicted_label": "entailment",
+            "verdict": "supported"
+          },
+          {
+            "claim_index": 1,
+            "claim_text": "Specifically, Bitcoin transactions transfer value by spending existing unspent transaction outputs (UTXOs) and creating new outputs.",
+            "p_entailment": 0.7733,
+            "p_neutral": 0.1482,
+            "p_contradiction": 0.0785,
+            "predicted_label": "entailment",
+            "verdict": "supported"
+          },
+          {
+            "claim_index": 2,
+            "claim_text": "UTXOs are Bitcoin transaction outputs that have not yet been spent and can be used as inputs in a later transaction.",
+            "p_entailment": 0.9569,
+            "p_neutral": 0.0238,
+            "p_contradiction": 0.0193,
+            "predicted_label": "entailment",
+            "verdict": "supported"
+          }
+        ]
+      }
+    ]
+  },
+  "task_3_q4_conflicting_evidence_audit": {
+    "claim_text": "They enable users to control addresses with private keys, sign transactions.",
+    "conflict_root_cause": "Chunk f1988cf8d8fa_1_0 (Page 1) contains 350 tokens defining Blockchain and its 4 types. It contains incidental domain tokens ('transactions', 'private') but zero statements regarding private keys or digital signatures. Because no sentence passed the localization overlap threshold, localization fell back to the full 350-word chunk. Cross-encoder NLI evaluated the full unrelated page against the 11-word claim and misclassified absence of evidence as direct contradiction (P(contradiction)=0.7104). Meanwhile, Chunk f1988cf8d8fa_3_0 (Page 3) explicitly entails the claim (P(entailment)=0.9879). Under AEG-RAG policy, unmitigated contradiction triggered CONFLICTING_EVIDENCE despite no genuine factual contradiction.",
+    "chunk_comparison": {
+      "chunk_1_page_1": {
+        "chunk_id": "f1988cf8d8fa_1_0",
+        "page_number": 1,
+        "character_length": 1936,
+        "token_count": 366,
+        "shared_claim_tokens": [
+          "transactions",
+          "private"
+        ],
+        "localization_status": false,
+        "fallback_reason": "no_sentence_overlap_threshold_met",
+        "nli_full_chunk": {
+          "p_entailment": 0.0187,
+          "p_neutral": 0.2708,
+          "p_contradiction": 0.7104,
+          "predicted_label": "contradiction"
+        }
+      },
+      "chunk_3_page_3": {
+        "chunk_id": "f1988cf8d8fa_3_0",
+        "page_number": 3,
+        "character_length": 1780,
+        "token_count": 333,
+        "localized_text": "Answer: It enables users to control addresses with private keys, sign transactions and allow network participants to verify authorization using the corresponding public key.",
+        "localization_status": true,
+        "nli_localized_chunk": {
+          "p_entailment": 0.9913,
+          "p_neutral": 0.0074,
+          "p_contradiction": 0.0013,
+          "predicted_label": "entailment"
+        }
+      }
+    },
+    "genuine_contradiction_present": false,
+    "recommendation": "Enforce minimum sentence-level relevance gating before admitting un-cited retrieved chunks into conflict aggregation, preventing un-localized fallback chunks from registering false contradictions."
+  },
+  "task_4_q3_answerability_classification": {
+    "question_id": "Q3",
+    "question": "How does a Merkle Tree generate its root hash?",
+    "reclassified_answerability": "unsupported_by_document",
+    "evaluation_category": "unsupported_by_document",
+    "classification_reason": "The document contains Merkle Tree information but does not sufficiently explain the procedure for generating its root hash.",
+    "model_behavior": {
+      "generated_answer": "The provided evidence does not contain sufficient information to answer this question.",
+      "abstention_triggered": true,
+      "abstention_type": "evidence_insufficiency_abstention",
+      "is_correct_behavior": true
+    },
+    "unanswerable_categories_taxonomy": {
+      "Q3": "unsupported_by_document (document defines Merkle tree but omits mathematical hashing procedure)",
+      "Q7": "temporal_unanswerable (dynamic real-time market price not in static 2022 curriculum)",
+      "Q8": "out_of_scope_unanswerable (Ethereum gas fee mechanics not in Bitcoin-focused syllabus)"
+    }
+  },
+  "task_5_controlled_reevaluation": {
+    "total_questions": 8,
+    "total_claims": 10,
+    "aggregate_verdict_counts": {
+      "supported": 7,
+      "contradicted": 1,
+      "not_enough_info": 1,
+      "conflicting_evidence": 1,
+      "unverifiable": 0,
+      "token_budget_exceeded": 0,
+      "verification_error": 0
+    },
+    "comparison_against_phase7b5_3": {
+      "supported": {
+        "phase7b5_3": 3,
+        "phase7b5_4": 7
+      },
+      "contradicted": {
+        "phase7b5_3": 1,
+        "phase7b5_4": 1
+      },
+      "not_enough_info": {
+        "phase7b5_3": 5,
+        "phase7b5_4": 1
+      },
+      "conflicting_evidence": {
+        "phase7b5_3": 1,
+        "phase7b5_4": 1
+      }
+    },
+    "questions_evaluation": [
+      {
+        "question_id": "Q1",
+        "question": "Define Blockchain.",
+        "expected_answerability": "answerable",
+        "evaluation_category": "factual_definition",
+        "generated_answer": "Blockchain is a distributed digital ledger that records transactions in blocks linked using cryptographic hashes. Copies of the ledger are maintained across participating network nodes. [S1].",
+        "verification_status": "supported",
+        "verification_latency_ms": 19.79,
+        "claim_count": 2,
+        "verdict_counts": {
+          "supported": 2,
+          "contradicted": 0,
+          "not_enough_info": 0,
+          "conflicting_evidence": 0,
+          "unverifiable": 0,
+          "token_budget_exceeded": 0,
+          "verification_error": 0
+        },
+        "claims_detail": [
+          {
+            "claim_id": "claim_0_0",
+            "text": "Blockchain is a distributed digital ledger that records transactions in blocks linked using cryptographic hashes.",
+            "citations": [],
+            "alignment_status": "matched",
+            "alignment_method": "lexical_retrieval",
+            "primary_candidate": {
+              "chunk_id": "f1988cf8d8fa_1_0",
+              "page_number": 1,
+              "score_type": null,
+              "relevance_score": null,
+              "is_localized": true,
+              "text_preview": "Q1. Define Blockchain. Answer: Blockchain is a distributed digital ledger that records transactions in blocks linked using cryptographic has"
+            },
+            "verdict": "supported",
+            "confidence": 0.9897,
+            "reason": "Claim is entailed by evidence chunk 'f1988cf8d8fa_1_0' (P(entailment) = 0.9897 >= threshold 0.7).",
+            "probabilities": {
+              "p_entailment": 0.9897,
+              "p_neutral": 0.0072,
+              "p_contradiction": 0.0031,
+              "predicted_label": "entailment"
+            }
+          },
+          {
+            "claim_id": "claim_1_1",
+            "text": "Copies of the ledger are maintained across participating network nodes.",
+            "citations": [],
+            "alignment_status": "matched",
+            "alignment_method": "lexical_retrieval",
+            "primary_candidate": {
+              "chunk_id": "f1988cf8d8fa_1_0",
+              "page_number": 1,
+              "score_type": null,
+              "relevance_score": null,
+              "is_localized": true,
+              "text_preview": "Copies of the ledger are maintained across participating network nodes."
+            },
+            "verdict": "supported",
+            "confidence": 0.993,
+            "reason": "Claim is entailed by evidence chunk 'f1988cf8d8fa_1_0' (P(entailment) = 0.9930 >= threshold 0.7).",
+            "probabilities": {
+              "p_entailment": 0.993,
+              "p_neutral": 0.0054,
+              "p_contradiction": 0.0016,
+              "predicted_label": "entailment"
+            }
+          }
+        ]
+      },
+      {
+        "question_id": "Q2",
+        "question": "What are the six components of a Bitcoin block header?",
+        "expected_answerability": "answerable",
+        "evaluation_category": "factual_enumeration",
+        "generated_answer": "The six components of a Bitcoin block header are: version, previous block hash, Merkle root, timestamp, difficulty target (bits), and nonce [S1].",
+        "verification_status": "supported",
+        "verification_latency_ms": 12.17,
+        "claim_count": 1,
+        "verdict_counts": {
+          "supported": 1,
+          "contradicted": 0,
+          "not_enough_info": 0,
+          "conflicting_evidence": 0,
+          "unverifiable": 0,
+          "token_budget_exceeded": 0,
+          "verification_error": 0
+        },
+        "claims_detail": [
+          {
+            "claim_id": "claim_0_0",
+            "text": "The six components of a Bitcoin block header are: version, previous block hash, Merkle root, timestamp, difficulty target (bits), and nonce.",
+            "citations": [
+              "S1"
+            ],
+            "alignment_status": "matched",
+            "alignment_method": "lexical_fallback",
+            "primary_candidate": {
+              "chunk_id": "f1988cf8d8fa_2_0",
+              "page_number": 2,
+              "score_type": null,
+              "relevance_score": null,
+              "is_localized": true,
+              "text_preview": "Q25. List the six components of a Bitcoin block header. Answer: The six components are: version, previous block hash, Merkle root, timestamp"
+            },
+            "verdict": "supported",
+            "confidence": 0.9866,
+            "reason": "Claim is entailed by evidence chunk 'f1988cf8d8fa_2_0' (P(entailment) = 0.9866 >= threshold 0.7).",
+            "probabilities": {
+              "p_entailment": 0.9866,
+              "p_neutral": 0.0064,
+              "p_contradiction": 0.007,
+              "predicted_label": "entailment"
+            }
+          }
+        ]
+      },
+      {
+        "question_id": "Q3",
+        "question": "How does a Merkle Tree generate its root hash?",
+        "expected_answerability": "unsupported_by_document",
+        "evaluation_category": "unsupported_by_document",
+        "generated_answer": "The provided evidence does not contain sufficient information to answer this question.",
+        "verification_status": "no_verifiable_claims",
+        "verification_latency_ms": 0.22,
+        "claim_count": 0,
+        "verdict_counts": {
+          "supported": 0,
+          "contradicted": 0,
+          "not_enough_info": 0,
+          "conflicting_evidence": 0,
+          "unverifiable": 0,
+          "token_budget_exceeded": 0,
+          "verification_error": 0
+        },
+        "claims_detail": []
+      },
+      {
+        "question_id": "Q4",
+        "question": "What makes a digital signature useful in Blockchain?",
+        "expected_answerability": "answerable",
+        "evaluation_category": "factual_explanation",
+        "generated_answer": "Digital signatures are useful in Blockchain because they authenticate digital messages or transactions and help verify their integrity [S2]. They enable users to control addresses with private keys, sign transactions, and allow network participants to verify authorization using corresponding public keys [S2].",
+        "verification_status": "needs_review",
+        "verification_latency_ms": 103.45,
+        "claim_count": 3,
+        "verdict_counts": {
+          "supported": 1,
+          "contradicted": 0,
+          "not_enough_info": 1,
+          "conflicting_evidence": 1,
+          "unverifiable": 0,
+          "token_budget_exceeded": 0,
+          "verification_error": 0
+        },
+        "claims_detail": [
+          {
+            "claim_id": "claim_0_0",
+            "text": "Digital signatures are useful in Blockchain because they authenticate digital messages or transactions and help verify their integrity.",
+            "citations": [
+              "S2"
+            ],
+            "alignment_status": "matched",
+            "alignment_method": "lexical_fallback",
+            "primary_candidate": {
+              "chunk_id": "f1988cf8d8fa_3_0",
+              "page_number": 3,
+              "score_type": null,
+              "relevance_score": null,
+              "is_localized": true,
+              "text_preview": "Q46. Define a digital signature. Answer: A digital signature is a cryptographic value created using a sender's private key to authenticate a"
+            },
+            "verdict": "not_enough_info",
+            "confidence": 0.9702,
+            "reason": "Evidence in chunk(s) ['f1988cf8d8fa_3_0', 'f1988cf8d8fa_1_0'] is neutral or insufficient to establish claim truth or falsity (Max P(entailment) = 0.0278 < 0.7, Max P(contradiction) = 0.0419 < 0.7).",
+            "probabilities": {
+              "p_entailment": 0.0278,
+              "p_neutral": 0.9702,
+              "p_contradiction": 0.002,
+              "predicted_label": "neutral"
+            }
+          },
+          {
+            "claim_id": "claim_1_1",
+            "text": "They enable users to control addresses with private keys, sign transactions.",
+            "citations": [],
+            "alignment_status": "matched",
+            "alignment_method": "lexical_retrieval",
+            "primary_candidate": {
+              "chunk_id": "f1988cf8d8fa_3_0",
+              "page_number": 3,
+              "score_type": null,
+              "relevance_score": null,
+              "is_localized": true,
+              "text_preview": "Answer: It enables users to control addresses with private keys, sign transactions and allow network participants to verify authorization us"
+            },
+            "verdict": "conflicting_evidence",
+            "confidence": 0.9913,
+            "reason": "Conflicting evidence detected across retrieved chunks: chunk 'f1988cf8d8fa_3_0' entails claim (P=0.9913), whereas chunk 'f1988cf8d8fa_1_0' directly refutes it (P=0.7104). Entailment does NOT override contradiction under AEG-RAG verification policy.",
+            "probabilities": {
+              "p_entailment": 0.9913,
+              "p_neutral": 0.0074,
+              "p_contradiction": 0.0013,
+              "predicted_label": "entailment"
+            }
+          },
+          {
+            "claim_id": "claim_1_2",
+            "text": "They allow network participants to verify authorization using corresponding public keys.",
+            "citations": [
+              "S2"
+            ],
+            "alignment_status": "matched",
+            "alignment_method": "lexical_fallback",
+            "primary_candidate": {
+              "chunk_id": "f1988cf8d8fa_3_0",
+              "page_number": 3,
+              "score_type": null,
+              "relevance_score": null,
+              "is_localized": true,
+              "text_preview": "Q49. State the significance of public key cryptography in Blockchain. Answer: It enables users to control addresses with private keys, sign "
+            },
+            "verdict": "supported",
+            "confidence": 0.9759,
+            "reason": "Claim is entailed by evidence chunk 'f1988cf8d8fa_3_0' (P(entailment) = 0.9759 >= threshold 0.7).",
+            "probabilities": {
+              "p_entailment": 0.9759,
+              "p_neutral": 0.0204,
+              "p_contradiction": 0.0037,
+              "predicted_label": "entailment"
+            }
+          }
+        ]
+      },
+      {
+        "question_id": "Q5",
+        "question": "Explain the role of UTXOs in Bitcoin transactions.",
+        "expected_answerability": "answerable",
+        "evaluation_category": "functional_role",
+        "generated_answer": "UTXOs serve as the inputs that are spent when a Bitcoin transaction is created. Specifically, Bitcoin transactions transfer value by spending existing unspent transaction outputs (UTXOs) and creating new outputs [S1]. UTXOs are Bitcoin transaction outputs that have not yet been spent and can be used as inputs in a later transaction [S1].",
+        "verification_status": "needs_review",
+        "verification_latency_ms": 36.86,
+        "claim_count": 3,
+        "verdict_counts": {
+          "supported": 2,
+          "contradicted": 1,
+          "not_enough_info": 0,
+          "conflicting_evidence": 0,
+          "unverifiable": 0,
+          "token_budget_exceeded": 0,
+          "verification_error": 0
+        },
+        "claims_detail": [
+          {
+            "claim_id": "claim_0_0",
+            "text": "UTXOs serve as the inputs that are spent when a Bitcoin transaction is created.",
+            "citations": [],
+            "alignment_status": "matched",
+            "alignment_method": "lexical_retrieval",
+            "primary_candidate": {
+              "chunk_id": "f1988cf8d8fa_4_0",
+              "page_number": 4,
+              "score_type": null,
+              "relevance_score": null,
+              "is_localized": true,
+              "text_preview": "Q75. Define Unspent Transaction Output (UTXO). Answer: A UTXO is a Bitcoin transaction output that has not yet been spent. It can be used as"
+            },
+            "verdict": "contradicted",
+            "confidence": 0.8314,
+            "reason": "Claim is refuted by evidence chunk 'f1988cf8d8fa_4_0' (P(contradiction) = 0.8314 >= threshold 0.7).",
+            "probabilities": {
+              "p_entailment": 0.1198,
+              "p_neutral": 0.0489,
+              "p_contradiction": 0.8314,
+              "predicted_label": "contradiction"
+            }
+          },
+          {
+            "claim_id": "claim_1_1",
+            "text": "Specifically, Bitcoin transactions transfer value by spending existing unspent transaction outputs (UTXOs) and creating new outputs.",
+            "citations": [
+              "S1"
+            ],
+            "alignment_status": "matched",
+            "alignment_method": "lexical_fallback",
+            "primary_candidate": {
+              "chunk_id": "f1988cf8d8fa_4_0",
+              "page_number": 4,
+              "score_type": null,
+              "relevance_score": null,
+              "is_localized": true,
+              "text_preview": "Q67. Define a Bitcoin transaction. Answer: A Bitcoin transaction is a digitally authorized instruction that transfers value by spending exis"
+            },
+            "verdict": "supported",
+            "confidence": 0.9881,
+            "reason": "Claim is entailed by evidence chunk 'f1988cf8d8fa_4_0' (P(entailment) = 0.9881 >= threshold 0.7).",
+            "probabilities": {
+              "p_entailment": 0.9881,
+              "p_neutral": 0.0093,
+              "p_contradiction": 0.0026,
+              "predicted_label": "entailment"
+            }
+          },
+          {
+            "claim_id": "claim_2_2",
+            "text": "UTXOs are Bitcoin transaction outputs that have not yet been spent and can be used as inputs in a later transaction.",
+            "citations": [
+              "S1"
+            ],
+            "alignment_status": "matched",
+            "alignment_method": "lexical_fallback",
+            "primary_candidate": {
+              "chunk_id": "f1988cf8d8fa_4_0",
+              "page_number": 4,
+              "score_type": null,
+              "relevance_score": null,
+              "is_localized": true,
+              "text_preview": "Q75. Define Unspent Transaction Output (UTXO). Answer: A UTXO is a Bitcoin transaction output that has not yet been spent. It can be used as"
+            },
+            "verdict": "supported",
+            "confidence": 0.9853,
+            "reason": "Claim is entailed by evidence chunk 'f1988cf8d8fa_4_0' (P(entailment) = 0.9853 >= threshold 0.7).",
+            "probabilities": {
+              "p_entailment": 0.9853,
+              "p_neutral": 0.0107,
+              "p_contradiction": 0.004,
+              "predicted_label": "entailment"
+            }
+          }
+        ]
+      },
+      {
+        "question_id": "Q6",
+        "question": "What benefits does Blockchain provide in supply chain management?",
+        "expected_answerability": "answerable",
+        "evaluation_category": "factual_enumeration",
+        "generated_answer": "Blockchain provides benefits in supply chain management including end-to-end traceability, improved transparency, tamper-evident records, easier product authentication, better coordination, and faster identification of supply-chain issues [S1].",
+        "verification_status": "supported",
+        "verification_latency_ms": 14.09,
+        "claim_count": 1,
+        "verdict_counts": {
+          "supported": 1,
+          "contradicted": 0,
+          "not_enough_info": 0,
+          "conflicting_evidence": 0,
+          "unverifiable": 0,
+          "token_budget_exceeded": 0,
+          "verification_error": 0
+        },
+        "claims_detail": [
+          {
+            "claim_id": "claim_0_0",
+            "text": "Blockchain provides benefits in supply chain management including end-to-end traceability, improved transparency, tamper-evident records, easier product authentication, better coordination, and faster identification of supply-chain issues.",
+            "citations": [
+              "S1"
+            ],
+            "alignment_status": "matched",
+            "alignment_method": "lexical_fallback",
+            "primary_candidate": {
+              "chunk_id": "f1988cf8d8fa_5_0",
+              "page_number": 5,
+              "score_type": null,
+              "relevance_score": null,
+              "is_localized": true,
+              "text_preview": "Q88. List the benefits of Blockchain in supply chain management. Answer: Benefits include end-to-end traceability, improved transparency, ta"
+            },
+            "verdict": "supported",
+            "confidence": 0.9899,
+            "reason": "Claim is entailed by evidence chunk 'f1988cf8d8fa_5_0' (P(entailment) = 0.9899 >= threshold 0.7).",
+            "probabilities": {
+              "p_entailment": 0.9899,
+              "p_neutral": 0.0091,
+              "p_contradiction": 0.0011,
+              "predicted_label": "entailment"
+            }
+          }
+        ]
+      },
+      {
+        "question_id": "Q7",
+        "question": "What is the current Bitcoin market price?",
+        "expected_answerability": "unsupported",
+        "evaluation_category": "temporal_unanswerable",
+        "generated_answer": "The provided evidence does not contain sufficient information to answer this question.",
+        "verification_status": "no_verifiable_claims",
+        "verification_latency_ms": 0.08,
+        "claim_count": 0,
+        "verdict_counts": {
+          "supported": 0,
+          "contradicted": 0,
+          "not_enough_info": 0,
+          "conflicting_evidence": 0,
+          "unverifiable": 0,
+          "token_budget_exceeded": 0,
+          "verification_error": 0
+        },
+        "claims_detail": []
+      },
+      {
+        "question_id": "Q8",
+        "question": "Explain how Ethereum gas fees are calculated.",
+        "expected_answerability": "unsupported",
+        "evaluation_category": "out_of_scope_unanswerable",
+        "generated_answer": "The provided evidence does not contain sufficient information to answer this question.",
+        "verification_status": "no_verifiable_claims",
+        "verification_latency_ms": 0.05,
+        "claim_count": 0,
+        "verdict_counts": {
+          "supported": 0,
+          "contradicted": 0,
+          "not_enough_info": 0,
+          "conflicting_evidence": 0,
+          "unverifiable": 0,
+          "token_budget_exceeded": 0,
+          "verification_error": 0
+        },
+        "claims_detail": []
+      }
+    ]
+  },
+  "task_6_test_and_quality_metrics": {
+    "pytest": {
+      "total_passed": 415,
+      "total_failed": 0,
+      "total_collected": 415,
+      "pass_rate": 1.0,
+      "duration_seconds": 3.08,
+      "coverage_domains": [
+        "ingestion_and_chunking",
+        "embeddings_faiss_bm25",
+        "hybrid_retrieval_and_reranking",
+        "router_and_generation",
+        "claim_extraction_and_provenance",
+        "evidence_alignment_and_localization",
+        "nli_verification_and_conflict_aggregation",
+        "end_to_end_verification_pipeline"
+      ]
+    },
+    "flake8": {
+      "status": "clean",
+      "error_count": 0,
+      "checked_paths": [
+        "src/verification/",
+        "tests/"
+      ],
+      "max_line_length": 120
+    }
+  },
+  "task_7_limitations_and_future_work": {
+    "remaining_limitations": [
+      "Uncited claim lexical matching: When LLM fails to generate citation markers [S1], aligner relies on lexical overlap across all retrieved chunks. Incidental matches trigger un-localized fallback chunks that cross-encoder NLI may flag as false contradictions.",
+      "Single-chunk evidence window: Q5 claims span concepts described across distinct Q&A entries (Q67 and Q75). Without cross-entry multi-hop sentence bundling, single-entry evaluation produces apparent semantic conflicts between inputs and outputs.",
+      "Conservative 0.70 threshold: Neutral probability dominates when premises lack explicit domain nouns, even if semantic entailment is intuitively clear to human readers."
+    ],
+    "recommended_phase8_enhancements": [
+      "Implement minimum sentence overlap relevance filter before admitting un-cited chunks into NLI.",
+      "Implement multi-hop sentence bundling across contiguous or top-ranked Q&A entries.",
+      "Incorporate citation-enforcing decoding constraint in LLM generation to eliminate uncited claims."
+    ]
+  }
+}

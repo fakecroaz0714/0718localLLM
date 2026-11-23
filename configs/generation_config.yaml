@@ -1,0 +1,27 @@
+# ==============================================================================
+# AEG-RAG Phase 6: Local LLM Generation Configuration (Ollama)
+# Target Platform: Apple Silicon (MacBook Air M4, 16 GB Unified Memory)
+# ==============================================================================
+
+model:
+  name: "qwen3:4b"
+  quantization_preference: "Q4_K_M"
+
+api:
+  base_url: "http://127.0.0.1:11434"
+  timeout_seconds: 60.0
+
+generation_params:
+  temperature: 0.2
+  top_p: 0.9
+  max_tokens: 1024
+  context_window_tokens: 4096
+
+lifecycle:
+  keep_alive: "5m"  # Keep model in unified memory for 5 minutes of inactivity
+  unload_after_generation: false
+
+prompt_template:
+  citation_style: "bracketed"  # [S1], [S2]
+  strict_grounding: true
+  refusal_phrase: "The provided evidence does not contain sufficient information to answer this question."

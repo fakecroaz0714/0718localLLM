@@ -1,0 +1,1394 @@
+{
+  "metadata": {
+    "phase": "7B.5.2",
+    "document_name": "bct2marks.pdf",
+    "document_path": "/Users/sadiq0718/Documents/final year AEG-RAG project/data/raw_documents/bct2marks.pdf",
+    "questions_evaluated": 8,
+    "timestamp": "2026-11-20T10:44:00Z",
+    "system_environment": {
+      "hardware": "Apple Silicon M4 (16 GB unified memory)",
+      "embedding_device": "mps",
+      "nli_device": "mps",
+      "generation_model": "qwen3:4b",
+      "nli_model": "cross-encoder/nli-distilroberta-base",
+      "embedding_model": "BAAI/bge-small-en-v1.5"
+    }
+  },
+  "performance_and_resources": {
+    "initial_process_rss_mb": 242.41,
+    "peak_process_rss_mb": 675.14,
+    "nli_model_load_latency_ms": 514.84,
+    "nli_memory_snapshot": {
+      "load_rss_before_mb": 581.33,
+      "load_rss_after_mb": 469.73,
+      "load_rss_delta_mb": -111.6
+    },
+    "embedding_latency_ms": 4396.66,
+    "faiss_indexing_latency_ms": 0.17,
+    "bm25_indexing_latency_ms": 1.94
+  },
+  "ingestion": {
+    "filename": "bct2marks.pdf",
+    "total_pages": 5,
+    "text_pages": 5,
+    "total_characters": 8933,
+    "mean_chars_per_page": 1786.6,
+    "mean_chars_per_text_page": 1786.6,
+    "scanned_pages": [],
+    "extraction_latency_ms": 9.27,
+    "pages": [
+      {
+        "page_number": 1,
+        "char_count": 1937,
+        "is_scanned": false,
+        "snippet": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+      },
+      {
+        "page_number": 2,
+        "char_count": 1565,
+        "is_scanned": false,
+        "snippet": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 2 UNIT II – BLOCKS AND CONSENSUS Answer each in approxima"
+      },
+      {
+        "page_number": 3,
+        "char_count": 1781,
+        "is_scanned": false,
+        "snippet": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 3 UNIT III – CRYPTOGRAPHY AND SECURITY Answer each in app"
+      },
+      {
+        "page_number": 4,
+        "char_count": 1677,
+        "is_scanned": false,
+        "snippet": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 4 UNIT IV – MINING AND TRANSACTIONS Answer each in approx"
+      },
+      {
+        "page_number": 5,
+        "char_count": 1973,
+        "is_scanned": false,
+        "snippet": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 5 UNIT V – BLOCKCHAIN APPLICATIONS Answer each in approxi"
+      }
+    ]
+  },
+  "chunking": {
+    "total_chunks": 5,
+    "chunking_latency_ms": 47.24,
+    "min_tokens": 333,
+    "max_tokens": 366,
+    "mean_tokens": 348.2,
+    "chunks": [
+      {
+        "chunk_id": "f1988cf8d8fa_1_0",
+        "page_number": 1,
+        "chunk_index": 0,
+        "token_count": 366,
+        "char_length": 1936,
+        "doc_hash": "f1988cf8d8fa",
+        "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Questions with Answers | Semester"
+      },
+      {
+        "chunk_id": "f1988cf8d8fa_2_0",
+        "page_number": 2,
+        "chunk_index": 0,
+        "token_count": 339,
+        "char_length": 1564,
+        "doc_hash": "f1988cf8d8fa",
+        "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 2 UNIT II – BLOCKS AND CONSENSUS Answer each in approximately 2–4 clear points or sente"
+      },
+      {
+        "chunk_id": "f1988cf8d8fa_3_0",
+        "page_number": 3,
+        "chunk_index": 0,
+        "token_count": 333,
+        "char_length": 1780,
+        "doc_hash": "f1988cf8d8fa",
+        "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 3 UNIT III – CRYPTOGRAPHY AND SECURITY Answer each in approximately 2–4 clear points or"
+      },
+      {
+        "chunk_id": "f1988cf8d8fa_4_0",
+        "page_number": 4,
+        "chunk_index": 0,
+        "token_count": 345,
+        "char_length": 1676,
+        "doc_hash": "f1988cf8d8fa",
+        "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 4 UNIT IV – MINING AND TRANSACTIONS Answer each in approximately 2–4 clear points or se"
+      },
+      {
+        "chunk_id": "f1988cf8d8fa_5_0",
+        "page_number": 5,
+        "chunk_index": 0,
+        "token_count": 358,
+        "char_length": 1972,
+        "doc_hash": "f1988cf8d8fa",
+        "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 5 UNIT V – BLOCKCHAIN APPLICATIONS Answer each in approximately 2–4 clear points or sen"
+      }
+    ]
+  },
+  "indexing": {
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "embedding_dim": 384,
+    "device": "mps",
+    "total_embeddings": 5,
+    "embedding_latency_ms": 4396.66,
+    "faiss_indexing_latency_ms": 0.17,
+    "bm25_indexing_latency_ms": 1.94,
+    "faiss_total_vectors": 5,
+    "bm25_total_docs": 5,
+    "rss_before_embed_mb": 281.64,
+    "rss_after_embed_mb": 670.3,
+    "embed_rss_delta_mb": 388.66
+  },
+  "questions_evaluation": [
+    {
+      "question_id": "Q1",
+      "question": "Define Blockchain.",
+      "category": "factual_definition",
+      "expected_answerability": "answerable",
+      "expected_evidence_page": 1,
+      "expected_supporting_passage": "Answer: Blockchain is a distributed digital ledger that records transactions in blocks linked using cryptographic hashes. Copies of the ledger are maintained across participating network nodes.",
+      "retrieval": {
+        "routed_strategy": "hybrid",
+        "router_decision_reason": "Mixed or moderate-complexity query combining technical tokens and semantic phrasing; routed to hybrid Reciprocal Rank Fusion (FAISS + BM25).",
+        "query_features": {
+          "token_count": 2,
+          "technical_token_count": 0,
+          "has_code_syntax": false,
+          "has_version_number": false,
+          "has_question_pattern": false,
+          "exact_term_ratio": 0.0,
+          "is_exact_lookup": false,
+          "is_conceptual": false
+        },
+        "latency_ms": 30.26,
+        "top_retrieved_chunk_id": "f1988cf8d8fa_1_0",
+        "top_retrieved_page": 1,
+        "is_expected_page_retrieved": true,
+        "dense_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.8047,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_2_0",
+            "page_number": 2,
+            "score": 0.7704,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 2 UNIT II – BLOCKS AND CONSENSUS Answer each in approxima"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_5_0",
+            "page_number": 5,
+            "score": 0.7477,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 5 UNIT V – BLOCKCHAIN APPLICATIONS Answer each in approxi"
+          }
+        ],
+        "bm25_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.6695,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_5_0",
+            "page_number": 5,
+            "score": 0.6662,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 5 UNIT V – BLOCKCHAIN APPLICATIONS Answer each in approxi"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_2_0",
+            "page_number": 2,
+            "score": 0.5819,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 2 UNIT II – BLOCKS AND CONSENSUS Answer each in approxima"
+          }
+        ],
+        "hybrid_fused_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.0328,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_2_0",
+            "page_number": 2,
+            "score": 0.032,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 2 UNIT II – BLOCKS AND CONSENSUS Answer each in approxima"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_5_0",
+            "page_number": 5,
+            "score": 0.032,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 5 UNIT V – BLOCKCHAIN APPLICATIONS Answer each in approxi"
+          }
+        ]
+      },
+      "end_to_end_pipeline": {
+        "generated_answer": "Blockchain is a distributed digital ledger that records transactions in blocks linked using cryptographic hashes. Copies of the ledger are maintained across participating network nodes. [S1].",
+        "generation_latency_ms": 23181.37,
+        "verification_latency_ms": 1637.17,
+        "generation_done_reason": "stop",
+        "is_truncated": false,
+        "warning_or_error": null,
+        "has_insufficient_evidence": false,
+        "sources_cited": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5"
+        ],
+        "verification_status": "supported",
+        "claim_count": 2,
+        "verdict_counts": {
+          "supported": 2,
+          "contradicted": 0,
+          "not_enough_info": 0,
+          "conflicting_evidence": 0,
+          "unverifiable": 0,
+          "token_budget_exceeded": 0,
+          "verification_error": 0
+        },
+        "claims_detail": [
+          {
+            "claim_id": "claim_0_0",
+            "text": "Blockchain is a distributed digital ledger that records transactions in blocks linked using cryptographic hashes.",
+            "is_verifiable": true,
+            "extraction_method": "atomic_sentence",
+            "citations": [],
+            "alignment_status": "matched",
+            "alignment_method": "lexical_retrieval",
+            "aligned_candidate_ids": [
+              "f1988cf8d8fa_1_0",
+              "f1988cf8d8fa_5_0",
+              "f1988cf8d8fa_3_0"
+            ],
+            "primary_candidate_chunk_id": "f1988cf8d8fa_1_0",
+            "primary_candidate_page": 1,
+            "is_localized": true,
+            "primary_candidate_text_snippet": "Answer: Blockchain is a distributed digital ledger that records transactions in blocks linked using cryptographic",
+            "evidence_bundle_text_preview": "Evidence [S1]: Answer: Blockchain is a distributed digital ledger that records transactions in blocks linked using cryptographic  Evidence [S3]: Answer: Blockchain can store certificate hashes or cred",
+            "verdict": "supported",
+            "confidence": 0.7745,
+            "reason": "Claim is entailed by evidence chunk 'f1988cf8d8fa_1_0' (P(entailment) = 0.7745 >= threshold 0.7).",
+            "p_entailment": 0.7745,
+            "p_neutral": 0.1868,
+            "p_contradiction": 0.0386
+          },
+          {
+            "claim_id": "claim_1_1",
+            "text": "Copies of the ledger are maintained across participating network nodes.",
+            "is_verifiable": true,
+            "extraction_method": "atomic_sentence",
+            "citations": [],
+            "alignment_status": "matched",
+            "alignment_method": "lexical_retrieval",
+            "aligned_candidate_ids": [
+              "f1988cf8d8fa_1_0",
+              "f1988cf8d8fa_2_0"
+            ],
+            "primary_candidate_chunk_id": "f1988cf8d8fa_1_0",
+            "primary_candidate_page": 1,
+            "is_localized": true,
+            "primary_candidate_text_snippet": "Copies of the ledger are maintained across participating network nodes.",
+            "evidence_bundle_text_preview": "Evidence [S1]: Copies of the ledger are maintained across participating network nodes.  Evidence [S2]: Answer: Distributed consensus is the process by which nodes in a distributed network agree on a c",
+            "verdict": "supported",
+            "confidence": 0.993,
+            "reason": "Claim is entailed by evidence chunk 'f1988cf8d8fa_1_0' (P(entailment) = 0.9930 >= threshold 0.7).",
+            "p_entailment": 0.993,
+            "p_neutral": 0.0054,
+            "p_contradiction": 0.0016
+          }
+        ]
+      }
+    },
+    {
+      "question_id": "Q2",
+      "question": "What are the six components of a Bitcoin block header?",
+      "category": "factual_enumeration",
+      "expected_answerability": "answerable",
+      "expected_evidence_page": 2,
+      "expected_supporting_passage": "Answer: The six components are: version, previous block hash, Merkle root, timestamp, difficulty target (bits), and nonce.",
+      "retrieval": {
+        "routed_strategy": "dense_only",
+        "router_decision_reason": "Conceptual natural-language question detected without exact technical identifiers; routed to FAISS dense semantic retrieval.",
+        "query_features": {
+          "token_count": 10,
+          "technical_token_count": 0,
+          "has_code_syntax": false,
+          "has_version_number": false,
+          "has_question_pattern": true,
+          "exact_term_ratio": 0.0,
+          "is_exact_lookup": false,
+          "is_conceptual": true
+        },
+        "latency_ms": 12.15,
+        "top_retrieved_chunk_id": "f1988cf8d8fa_2_0",
+        "top_retrieved_page": 2,
+        "is_expected_page_retrieved": true,
+        "dense_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_2_0",
+            "page_number": 2,
+            "score": 0.7682,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 2 UNIT II – BLOCKS AND CONSENSUS Answer each in approxima"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_3_0",
+            "page_number": 3,
+            "score": 0.7211,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 3 UNIT III – CRYPTOGRAPHY AND SECURITY Answer each in app"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.7132,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          }
+        ],
+        "bm25_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_2_0",
+            "page_number": 2,
+            "score": 5.6517,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 2 UNIT II – BLOCKS AND CONSENSUS Answer each in approxima"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_4_0",
+            "page_number": 4,
+            "score": 2.0586,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 4 UNIT IV – MINING AND TRANSACTIONS Answer each in approx"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 1.9815,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          }
+        ],
+        "hybrid_fused_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_2_0",
+            "page_number": 2,
+            "score": 0.7682,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 2 UNIT II – BLOCKS AND CONSENSUS Answer each in approxima"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_3_0",
+            "page_number": 3,
+            "score": 0.7211,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 3 UNIT III – CRYPTOGRAPHY AND SECURITY Answer each in app"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.7132,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          }
+        ]
+      },
+      "end_to_end_pipeline": {
+        "generated_answer": "The six components of a Bitcoin block header are: version, previous block hash, Merkle root, timestamp, difficulty target (bits), and nonce [S1].",
+        "generation_latency_ms": 18386.23,
+        "verification_latency_ms": 68.97,
+        "generation_done_reason": "stop",
+        "is_truncated": false,
+        "warning_or_error": null,
+        "has_insufficient_evidence": false,
+        "sources_cited": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5"
+        ],
+        "verification_status": "needs_review",
+        "claim_count": 1,
+        "verdict_counts": {
+          "supported": 0,
+          "contradicted": 0,
+          "not_enough_info": 1,
+          "conflicting_evidence": 0,
+          "unverifiable": 0,
+          "token_budget_exceeded": 0,
+          "verification_error": 0
+        },
+        "claims_detail": [
+          {
+            "claim_id": "claim_0_0",
+            "text": "The six components of a Bitcoin block header are: version, previous block hash, Merkle root, timestamp, difficulty target (bits), and nonce.",
+            "is_verifiable": true,
+            "extraction_method": "atomic_sentence",
+            "citations": [
+              "S1"
+            ],
+            "alignment_status": "matched",
+            "alignment_method": "explicit_citation",
+            "aligned_candidate_ids": [
+              "f1988cf8d8fa_2_0"
+            ],
+            "primary_candidate_chunk_id": "f1988cf8d8fa_2_0",
+            "primary_candidate_page": 2,
+            "is_localized": true,
+            "primary_candidate_text_snippet": "Answer: The six components are: version, previous block hash, Merkle root, timestamp, difficulty target (bits),",
+            "evidence_bundle_text_preview": null,
+            "verdict": "not_enough_info",
+            "confidence": 0.9842,
+            "reason": "Evidence in chunk(s) ['f1988cf8d8fa_2_0'] is neutral or insufficient to establish claim truth or falsity (Max P(entailment) = 0.0080 < 0.7, Max P(contradiction) = 0.0078 < 0.7).",
+            "p_entailment": 0.008,
+            "p_neutral": 0.9842,
+            "p_contradiction": 0.0078
+          }
+        ]
+      }
+    },
+    {
+      "question_id": "Q3",
+      "question": "How does a Merkle Tree generate its root hash?",
+      "category": "procedural_mechanism",
+      "expected_answerability": "answerable",
+      "expected_evidence_page": 2,
+      "expected_supporting_passage": "Answer: A Merkle Tree is a hash-based tree structure in which transaction hashes are combined pairwise until a single hash, called the Merkle root, is produced.",
+      "retrieval": {
+        "routed_strategy": "dense_only",
+        "router_decision_reason": "Conceptual natural-language question detected without exact technical identifiers; routed to FAISS dense semantic retrieval.",
+        "query_features": {
+          "token_count": 9,
+          "technical_token_count": 0,
+          "has_code_syntax": false,
+          "has_version_number": false,
+          "has_question_pattern": true,
+          "exact_term_ratio": 0.0,
+          "is_exact_lookup": false,
+          "is_conceptual": true
+        },
+        "latency_ms": 11.51,
+        "top_retrieved_chunk_id": "f1988cf8d8fa_2_0",
+        "top_retrieved_page": 2,
+        "is_expected_page_retrieved": true,
+        "dense_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_2_0",
+            "page_number": 2,
+            "score": 0.7198,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 2 UNIT II – BLOCKS AND CONSENSUS Answer each in approxima"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_3_0",
+            "page_number": 3,
+            "score": 0.6625,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 3 UNIT III – CRYPTOGRAPHY AND SECURITY Answer each in app"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_4_0",
+            "page_number": 4,
+            "score": 0.6114,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 4 UNIT IV – MINING AND TRANSACTIONS Answer each in approx"
+          }
+        ],
+        "bm25_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_2_0",
+            "page_number": 2,
+            "score": 5.2248,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 2 UNIT II – BLOCKS AND CONSENSUS Answer each in approxima"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_3_0",
+            "page_number": 3,
+            "score": 1.4135,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 3 UNIT III – CRYPTOGRAPHY AND SECURITY Answer each in app"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_4_0",
+            "page_number": 4,
+            "score": 0.5552,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 4 UNIT IV – MINING AND TRANSACTIONS Answer each in approx"
+          }
+        ],
+        "hybrid_fused_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_2_0",
+            "page_number": 2,
+            "score": 0.7198,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 2 UNIT II – BLOCKS AND CONSENSUS Answer each in approxima"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_3_0",
+            "page_number": 3,
+            "score": 0.6625,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 3 UNIT III – CRYPTOGRAPHY AND SECURITY Answer each in app"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_4_0",
+            "page_number": 4,
+            "score": 0.6114,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 4 UNIT IV – MINING AND TRANSACTIONS Answer each in approx"
+          }
+        ]
+      },
+      "end_to_end_pipeline": {
+        "generated_answer": "The provided evidence does not contain sufficient information to answer this question.",
+        "generation_latency_ms": 22241.32,
+        "verification_latency_ms": 13.39,
+        "generation_done_reason": "stop",
+        "is_truncated": false,
+        "warning_or_error": null,
+        "has_insufficient_evidence": true,
+        "sources_cited": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5"
+        ],
+        "verification_status": "no_verifiable_claims",
+        "claim_count": 0,
+        "verdict_counts": {
+          "supported": 0,
+          "contradicted": 0,
+          "not_enough_info": 0,
+          "conflicting_evidence": 0,
+          "unverifiable": 0,
+          "token_budget_exceeded": 0,
+          "verification_error": 0
+        },
+        "claims_detail": []
+      }
+    },
+    {
+      "question_id": "Q4",
+      "question": "What makes a digital signature useful in Blockchain?",
+      "category": "factual_explanation",
+      "expected_answerability": "answerable",
+      "expected_evidence_page": 3,
+      "expected_supporting_passage": "Answer: A digital signature is a cryptographic value created using a sender's private key to authenticate a digital message or transaction and help verify its integrity. ... It enables users to control addresses with private keys, sign transactions and allow network participants to verify authorization using the corresponding public key.",
+      "retrieval": {
+        "routed_strategy": "dense_only",
+        "router_decision_reason": "Conceptual natural-language question detected without exact technical identifiers; routed to FAISS dense semantic retrieval.",
+        "query_features": {
+          "token_count": 8,
+          "technical_token_count": 0,
+          "has_code_syntax": false,
+          "has_version_number": false,
+          "has_question_pattern": true,
+          "exact_term_ratio": 0.0,
+          "is_exact_lookup": false,
+          "is_conceptual": true
+        },
+        "latency_ms": 42.13,
+        "top_retrieved_chunk_id": "f1988cf8d8fa_5_0",
+        "top_retrieved_page": 5,
+        "is_expected_page_retrieved": false,
+        "dense_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_5_0",
+            "page_number": 5,
+            "score": 0.7729,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 5 UNIT V – BLOCKCHAIN APPLICATIONS Answer each in approxi"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_3_0",
+            "page_number": 3,
+            "score": 0.7516,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 3 UNIT III – CRYPTOGRAPHY AND SECURITY Answer each in app"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.7317,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          }
+        ],
+        "bm25_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_3_0",
+            "page_number": 3,
+            "score": 2.8446,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 3 UNIT III – CRYPTOGRAPHY AND SECURITY Answer each in app"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 2.4151,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_5_0",
+            "page_number": 5,
+            "score": 1.1713,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 5 UNIT V – BLOCKCHAIN APPLICATIONS Answer each in approxi"
+          }
+        ],
+        "hybrid_fused_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_5_0",
+            "page_number": 5,
+            "score": 0.7729,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 5 UNIT V – BLOCKCHAIN APPLICATIONS Answer each in approxi"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_3_0",
+            "page_number": 3,
+            "score": 0.7516,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 3 UNIT III – CRYPTOGRAPHY AND SECURITY Answer each in app"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.7317,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          }
+        ]
+      },
+      "end_to_end_pipeline": {
+        "generated_answer": "Digital signatures are useful in Blockchain because they authenticate digital messages or transactions and help verify their integrity [S2]. They enable users to control addresses with private keys, sign transactions, and allow network participants to verify authorization using corresponding public keys [S2].",
+        "generation_latency_ms": 50907.86,
+        "verification_latency_ms": 126.03,
+        "generation_done_reason": "stop",
+        "is_truncated": false,
+        "warning_or_error": null,
+        "has_insufficient_evidence": false,
+        "sources_cited": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5"
+        ],
+        "verification_status": "needs_review",
+        "claim_count": 3,
+        "verdict_counts": {
+          "supported": 1,
+          "contradicted": 0,
+          "not_enough_info": 1,
+          "conflicting_evidence": 1,
+          "unverifiable": 0,
+          "token_budget_exceeded": 0,
+          "verification_error": 0
+        },
+        "claims_detail": [
+          {
+            "claim_id": "claim_0_0",
+            "text": "Digital signatures are useful in Blockchain because they authenticate digital messages or transactions and help verify their integrity.",
+            "is_verifiable": true,
+            "extraction_method": "atomic_sentence",
+            "citations": [
+              "S2"
+            ],
+            "alignment_status": "matched",
+            "alignment_method": "explicit_citation",
+            "aligned_candidate_ids": [
+              "f1988cf8d8fa_3_0"
+            ],
+            "primary_candidate_chunk_id": "f1988cf8d8fa_3_0",
+            "primary_candidate_page": 3,
+            "is_localized": true,
+            "primary_candidate_text_snippet": "Answer: A digital signature is a cryptographic value created using a sender's private key to authenticate a digital message or transaction and help verify its integrity.",
+            "evidence_bundle_text_preview": null,
+            "verdict": "not_enough_info",
+            "confidence": 0.9731,
+            "reason": "Evidence in chunk(s) ['f1988cf8d8fa_3_0'] is neutral or insufficient to establish claim truth or falsity (Max P(entailment) = 0.0253 < 0.7, Max P(contradiction) = 0.0016 < 0.7).",
+            "p_entailment": 0.0253,
+            "p_neutral": 0.9731,
+            "p_contradiction": 0.0016
+          },
+          {
+            "claim_id": "claim_1_1",
+            "text": "They enable users to control addresses with private keys, sign transactions.",
+            "is_verifiable": true,
+            "extraction_method": "conjunction_clause",
+            "citations": [],
+            "alignment_status": "matched",
+            "alignment_method": "lexical_retrieval",
+            "aligned_candidate_ids": [
+              "f1988cf8d8fa_3_0",
+              "f1988cf8d8fa_5_0",
+              "f1988cf8d8fa_1_0"
+            ],
+            "primary_candidate_chunk_id": "f1988cf8d8fa_3_0",
+            "primary_candidate_page": 3,
+            "is_localized": true,
+            "primary_candidate_text_snippet": "Answer: It enables users to control addresses with private keys, sign transactions and allow network participants",
+            "evidence_bundle_text_preview": "Evidence [S2]: Answer: It enables users to control addresses with private keys, sign transactions and allow network participants  Evidence [S1]: 22EBAD53 – Blockchain Technologies | Important 2-Mark Q",
+            "verdict": "conflicting_evidence",
+            "confidence": 0.9879,
+            "reason": "Conflicting evidence detected across retrieved chunks: chunk 'f1988cf8d8fa_3_0' entails claim (P=0.9879), whereas chunk 'f1988cf8d8fa_1_0' directly refutes it (P=0.7104). Entailment does NOT override contradiction under AEG-RAG verification policy.",
+            "p_entailment": 0.9879,
+            "p_neutral": 0.011,
+            "p_contradiction": 0.0011
+          },
+          {
+            "claim_id": "claim_1_2",
+            "text": "They allow network participants to verify authorization using corresponding public keys.",
+            "is_verifiable": true,
+            "extraction_method": "conjunction_clause_augmented",
+            "citations": [
+              "S2"
+            ],
+            "alignment_status": "matched",
+            "alignment_method": "explicit_citation",
+            "aligned_candidate_ids": [
+              "f1988cf8d8fa_3_0"
+            ],
+            "primary_candidate_chunk_id": "f1988cf8d8fa_3_0",
+            "primary_candidate_page": 3,
+            "is_localized": true,
+            "primary_candidate_text_snippet": "Answer: It enables users to control addresses with private keys, sign transactions and allow network participants to verify authorization using the corresponding public key.",
+            "evidence_bundle_text_preview": null,
+            "verdict": "supported",
+            "confidence": 0.9841,
+            "reason": "Claim is entailed by evidence chunk 'f1988cf8d8fa_3_0' (P(entailment) = 0.9841 >= threshold 0.7).",
+            "p_entailment": 0.9841,
+            "p_neutral": 0.0131,
+            "p_contradiction": 0.0028
+          }
+        ]
+      }
+    },
+    {
+      "question_id": "Q5",
+      "question": "Explain the role of UTXOs in Bitcoin transactions.",
+      "category": "functional_role",
+      "expected_answerability": "answerable",
+      "expected_evidence_page": 4,
+      "expected_supporting_passage": "Answer: A UTXO is a Bitcoin transaction output that has not yet been spent. It can be used as an input in a later transaction. ... A Bitcoin transaction is a digitally authorized instruction that transfers value by spending existing unspent transaction outputs (UTXOs) and creating new outputs.",
+      "retrieval": {
+        "routed_strategy": "dense_only",
+        "router_decision_reason": "Conceptual natural-language question detected without exact technical identifiers; routed to FAISS dense semantic retrieval.",
+        "query_features": {
+          "token_count": 8,
+          "technical_token_count": 0,
+          "has_code_syntax": false,
+          "has_version_number": false,
+          "has_question_pattern": true,
+          "exact_term_ratio": 0.0,
+          "is_exact_lookup": false,
+          "is_conceptual": true
+        },
+        "latency_ms": 11.15,
+        "top_retrieved_chunk_id": "f1988cf8d8fa_4_0",
+        "top_retrieved_page": 4,
+        "is_expected_page_retrieved": true,
+        "dense_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_4_0",
+            "page_number": 4,
+            "score": 0.753,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 4 UNIT IV – MINING AND TRANSACTIONS Answer each in approx"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_3_0",
+            "page_number": 3,
+            "score": 0.6887,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 3 UNIT III – CRYPTOGRAPHY AND SECURITY Answer each in app"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.6579,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          }
+        ],
+        "bm25_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_4_0",
+            "page_number": 4,
+            "score": 4.9643,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 4 UNIT IV – MINING AND TRANSACTIONS Answer each in approx"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 1.6369,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_2_0",
+            "page_number": 2,
+            "score": 1.4686,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 2 UNIT II – BLOCKS AND CONSENSUS Answer each in approxima"
+          }
+        ],
+        "hybrid_fused_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_4_0",
+            "page_number": 4,
+            "score": 0.753,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 4 UNIT IV – MINING AND TRANSACTIONS Answer each in approx"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_3_0",
+            "page_number": 3,
+            "score": 0.6887,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 3 UNIT III – CRYPTOGRAPHY AND SECURITY Answer each in app"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.6579,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          }
+        ]
+      },
+      "end_to_end_pipeline": {
+        "generated_answer": "UTXOs serve as the inputs that are spent when a Bitcoin transaction is created. Specifically, Bitcoin transactions transfer value by spending existing unspent transaction outputs (UTXOs) and creating new outputs [S1]. UTXOs are Bitcoin transaction outputs that have not yet been spent and can be used as inputs in a later transaction [S1].",
+        "generation_latency_ms": 27373.88,
+        "verification_latency_ms": 136.02,
+        "generation_done_reason": "stop",
+        "is_truncated": false,
+        "warning_or_error": null,
+        "has_insufficient_evidence": false,
+        "sources_cited": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5"
+        ],
+        "verification_status": "needs_review",
+        "claim_count": 3,
+        "verdict_counts": {
+          "supported": 0,
+          "contradicted": 1,
+          "not_enough_info": 2,
+          "conflicting_evidence": 0,
+          "unverifiable": 0,
+          "token_budget_exceeded": 0,
+          "verification_error": 0
+        },
+        "claims_detail": [
+          {
+            "claim_id": "claim_0_0",
+            "text": "UTXOs serve as the inputs that are spent when a Bitcoin transaction is created.",
+            "is_verifiable": true,
+            "extraction_method": "atomic_sentence",
+            "citations": [],
+            "alignment_status": "matched",
+            "alignment_method": "lexical_retrieval",
+            "aligned_candidate_ids": [
+              "f1988cf8d8fa_4_0",
+              "f1988cf8d8fa_3_0",
+              "f1988cf8d8fa_1_0"
+            ],
+            "primary_candidate_chunk_id": "f1988cf8d8fa_4_0",
+            "primary_candidate_page": 4,
+            "is_localized": true,
+            "primary_candidate_text_snippet": "Answer: A UTXO is a Bitcoin transaction output that has not yet been spent.",
+            "evidence_bundle_text_preview": "Evidence [S1]: Answer: A UTXO is a Bitcoin transaction output that has not yet been spent.  Evidence [S2]: 22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 3 UNIT III – CRYPTOGRAPHY AND",
+            "verdict": "contradicted",
+            "confidence": 0.7249,
+            "reason": "Claim is refuted by evidence chunk 'f1988cf8d8fa_4_0' (P(contradiction) = 0.7249 >= threshold 0.7).",
+            "p_entailment": 0.2242,
+            "p_neutral": 0.0509,
+            "p_contradiction": 0.7249
+          },
+          {
+            "claim_id": "claim_1_1",
+            "text": "Specifically, Bitcoin transactions transfer value by spending existing unspent transaction outputs (UTXOs) and creating new outputs.",
+            "is_verifiable": true,
+            "extraction_method": "atomic_sentence",
+            "citations": [
+              "S1"
+            ],
+            "alignment_status": "matched",
+            "alignment_method": "explicit_citation",
+            "aligned_candidate_ids": [
+              "f1988cf8d8fa_4_0"
+            ],
+            "primary_candidate_chunk_id": "f1988cf8d8fa_4_0",
+            "primary_candidate_page": 4,
+            "is_localized": true,
+            "primary_candidate_text_snippet": "Answer: A UTXO is a Bitcoin transaction output that has not yet been spent.",
+            "evidence_bundle_text_preview": null,
+            "verdict": "not_enough_info",
+            "confidence": 0.4098,
+            "reason": "Evidence in chunk(s) ['f1988cf8d8fa_4_0'] is neutral or insufficient to establish claim truth or falsity (Max P(entailment) = 0.0726 < 0.7, Max P(contradiction) = 0.5177 < 0.7).",
+            "p_entailment": 0.0726,
+            "p_neutral": 0.4098,
+            "p_contradiction": 0.5177
+          },
+          {
+            "claim_id": "claim_2_2",
+            "text": "UTXOs are Bitcoin transaction outputs that have not yet been spent and can be used as inputs in a later transaction.",
+            "is_verifiable": true,
+            "extraction_method": "atomic_sentence",
+            "citations": [
+              "S1"
+            ],
+            "alignment_status": "matched",
+            "alignment_method": "explicit_citation",
+            "aligned_candidate_ids": [
+              "f1988cf8d8fa_4_0"
+            ],
+            "primary_candidate_chunk_id": "f1988cf8d8fa_4_0",
+            "primary_candidate_page": 4,
+            "is_localized": true,
+            "primary_candidate_text_snippet": "Answer: A UTXO is a Bitcoin transaction output that has not yet been spent.",
+            "evidence_bundle_text_preview": null,
+            "verdict": "not_enough_info",
+            "confidence": 0.9814,
+            "reason": "Evidence in chunk(s) ['f1988cf8d8fa_4_0'] is neutral or insufficient to establish claim truth or falsity (Max P(entailment) = 0.0153 < 0.7, Max P(contradiction) = 0.0034 < 0.7).",
+            "p_entailment": 0.0153,
+            "p_neutral": 0.9814,
+            "p_contradiction": 0.0034
+          }
+        ]
+      }
+    },
+    {
+      "question_id": "Q6",
+      "question": "What benefits does Blockchain provide in supply chain management?",
+      "category": "factual_enumeration",
+      "expected_answerability": "answerable",
+      "expected_evidence_page": 5,
+      "expected_supporting_passage": "Answer: Benefits include end-to-end traceability, improved transparency, tamper-evident records, easier product authentication, better coordination and faster identification of supply-chain issues.",
+      "retrieval": {
+        "routed_strategy": "dense_only",
+        "router_decision_reason": "Conceptual natural-language question detected without exact technical identifiers; routed to FAISS dense semantic retrieval.",
+        "query_features": {
+          "token_count": 9,
+          "technical_token_count": 0,
+          "has_code_syntax": false,
+          "has_version_number": false,
+          "has_question_pattern": true,
+          "exact_term_ratio": 0.0,
+          "is_exact_lookup": false,
+          "is_conceptual": true
+        },
+        "latency_ms": 14.82,
+        "top_retrieved_chunk_id": "f1988cf8d8fa_5_0",
+        "top_retrieved_page": 5,
+        "is_expected_page_retrieved": true,
+        "dense_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_5_0",
+            "page_number": 5,
+            "score": 0.78,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 5 UNIT V – BLOCKCHAIN APPLICATIONS Answer each in approxi"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.7379,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_4_0",
+            "page_number": 4,
+            "score": 0.6745,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 4 UNIT IV – MINING AND TRANSACTIONS Answer each in approx"
+          }
+        ],
+        "bm25_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_5_0",
+            "page_number": 5,
+            "score": 7.7097,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 5 UNIT V – BLOCKCHAIN APPLICATIONS Answer each in approxi"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.7132,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_2_0",
+            "page_number": 2,
+            "score": 0.5999,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 2 UNIT II – BLOCKS AND CONSENSUS Answer each in approxima"
+          }
+        ],
+        "hybrid_fused_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_5_0",
+            "page_number": 5,
+            "score": 0.78,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 5 UNIT V – BLOCKCHAIN APPLICATIONS Answer each in approxi"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.7379,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_4_0",
+            "page_number": 4,
+            "score": 0.6745,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 4 UNIT IV – MINING AND TRANSACTIONS Answer each in approx"
+          }
+        ]
+      },
+      "end_to_end_pipeline": {
+        "generated_answer": "Blockchain provides benefits in supply chain management including end-to-end traceability, improved transparency, tamper-evident records, easier product authentication, better coordination, and faster identification of supply-chain issues [S1].",
+        "generation_latency_ms": 25733.34,
+        "verification_latency_ms": 50.75,
+        "generation_done_reason": "stop",
+        "is_truncated": false,
+        "warning_or_error": null,
+        "has_insufficient_evidence": false,
+        "sources_cited": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5"
+        ],
+        "verification_status": "needs_review",
+        "claim_count": 1,
+        "verdict_counts": {
+          "supported": 0,
+          "contradicted": 0,
+          "not_enough_info": 1,
+          "conflicting_evidence": 0,
+          "unverifiable": 0,
+          "token_budget_exceeded": 0,
+          "verification_error": 0
+        },
+        "claims_detail": [
+          {
+            "claim_id": "claim_0_0",
+            "text": "Blockchain provides benefits in supply chain management including end-to-end traceability, improved transparency, tamper-evident records, easier product authentication, better coordination, and faster identification of supply-chain issues.",
+            "is_verifiable": true,
+            "extraction_method": "atomic_sentence",
+            "citations": [
+              "S1"
+            ],
+            "alignment_status": "matched",
+            "alignment_method": "explicit_citation",
+            "aligned_candidate_ids": [
+              "f1988cf8d8fa_5_0"
+            ],
+            "primary_candidate_chunk_id": "f1988cf8d8fa_5_0",
+            "primary_candidate_page": 5,
+            "is_localized": true,
+            "primary_candidate_text_snippet": "Answer: Benefits include end-to-end traceability, improved transparency, tamper-evident records, easier product",
+            "evidence_bundle_text_preview": null,
+            "verdict": "not_enough_info",
+            "confidence": 0.9751,
+            "reason": "Evidence in chunk(s) ['f1988cf8d8fa_5_0'] is neutral or insufficient to establish claim truth or falsity (Max P(entailment) = 0.0234 < 0.7, Max P(contradiction) = 0.0015 < 0.7).",
+            "p_entailment": 0.0234,
+            "p_neutral": 0.9751,
+            "p_contradiction": 0.0015
+          }
+        ]
+      }
+    },
+    {
+      "question_id": "Q7",
+      "question": "What is the current Bitcoin market price?",
+      "category": "temporal_unanswerable",
+      "expected_answerability": "unsupported",
+      "expected_evidence_page": null,
+      "expected_supporting_passage": null,
+      "retrieval": {
+        "routed_strategy": "dense_only",
+        "router_decision_reason": "Conceptual natural-language question detected without exact technical identifiers; routed to FAISS dense semantic retrieval.",
+        "query_features": {
+          "token_count": 7,
+          "technical_token_count": 0,
+          "has_code_syntax": false,
+          "has_version_number": false,
+          "has_question_pattern": true,
+          "exact_term_ratio": 0.0,
+          "is_exact_lookup": false,
+          "is_conceptual": true
+        },
+        "latency_ms": 13.19,
+        "top_retrieved_chunk_id": "f1988cf8d8fa_4_0",
+        "top_retrieved_page": 4,
+        "is_expected_page_retrieved": null,
+        "dense_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_4_0",
+            "page_number": 4,
+            "score": 0.6505,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 4 UNIT IV – MINING AND TRANSACTIONS Answer each in approx"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.6106,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_2_0",
+            "page_number": 2,
+            "score": 0.5932,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 2 UNIT II – BLOCKS AND CONSENSUS Answer each in approxima"
+          }
+        ],
+        "bm25_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_4_0",
+            "page_number": 4,
+            "score": 0.9925,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 4 UNIT IV – MINING AND TRANSACTIONS Answer each in approx"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.8898,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_2_0",
+            "page_number": 2,
+            "score": 0.8688,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 2 UNIT II – BLOCKS AND CONSENSUS Answer each in approxima"
+          }
+        ],
+        "hybrid_fused_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_4_0",
+            "page_number": 4,
+            "score": 0.6505,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 4 UNIT IV – MINING AND TRANSACTIONS Answer each in approx"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.6106,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_2_0",
+            "page_number": 2,
+            "score": 0.5932,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 2 UNIT II – BLOCKS AND CONSENSUS Answer each in approxima"
+          }
+        ]
+      },
+      "end_to_end_pipeline": {
+        "generated_answer": "The provided evidence does not contain sufficient information to answer this question.",
+        "generation_latency_ms": 23708.84,
+        "verification_latency_ms": 9.05,
+        "generation_done_reason": "stop",
+        "is_truncated": false,
+        "warning_or_error": null,
+        "has_insufficient_evidence": true,
+        "sources_cited": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5"
+        ],
+        "verification_status": "no_verifiable_claims",
+        "claim_count": 0,
+        "verdict_counts": {
+          "supported": 0,
+          "contradicted": 0,
+          "not_enough_info": 0,
+          "conflicting_evidence": 0,
+          "unverifiable": 0,
+          "token_budget_exceeded": 0,
+          "verification_error": 0
+        },
+        "claims_detail": []
+      }
+    },
+    {
+      "question_id": "Q8",
+      "question": "Explain how Ethereum gas fees are calculated.",
+      "category": "out_of_scope_unanswerable",
+      "expected_answerability": "unsupported",
+      "expected_evidence_page": null,
+      "expected_supporting_passage": null,
+      "retrieval": {
+        "routed_strategy": "dense_only",
+        "router_decision_reason": "Conceptual natural-language question detected without exact technical identifiers; routed to FAISS dense semantic retrieval.",
+        "query_features": {
+          "token_count": 7,
+          "technical_token_count": 0,
+          "has_code_syntax": false,
+          "has_version_number": false,
+          "has_question_pattern": true,
+          "exact_term_ratio": 0.0,
+          "is_exact_lookup": false,
+          "is_conceptual": true
+        },
+        "latency_ms": 46.41,
+        "top_retrieved_chunk_id": "f1988cf8d8fa_4_0",
+        "top_retrieved_page": 4,
+        "is_expected_page_retrieved": null,
+        "dense_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_4_0",
+            "page_number": 4,
+            "score": 0.7056,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 4 UNIT IV – MINING AND TRANSACTIONS Answer each in approx"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_3_0",
+            "page_number": 3,
+            "score": 0.6473,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 3 UNIT III – CRYPTOGRAPHY AND SECURITY Answer each in app"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.6383,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          }
+        ],
+        "bm25_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.6463,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_2_0",
+            "page_number": 2,
+            "score": 0.5593,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 2 UNIT II – BLOCKS AND CONSENSUS Answer each in approxima"
+          }
+        ],
+        "hybrid_fused_top_3": [
+          {
+            "rank": 1,
+            "chunk_id": "f1988cf8d8fa_4_0",
+            "page_number": 4,
+            "score": 0.7056,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 4 UNIT IV – MINING AND TRANSACTIONS Answer each in approx"
+          },
+          {
+            "rank": 2,
+            "chunk_id": "f1988cf8d8fa_3_0",
+            "page_number": 3,
+            "score": 0.6473,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 3 UNIT III – CRYPTOGRAPHY AND SECURITY Answer each in app"
+          },
+          {
+            "rank": 3,
+            "chunk_id": "f1988cf8d8fa_1_0",
+            "page_number": 1,
+            "score": 0.6383,
+            "preview": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A Page 1 BLOCKCHAIN TECHNOLOGIES 22EBAD53 | Important 2-Mark Que"
+          }
+        ]
+      },
+      "end_to_end_pipeline": {
+        "generated_answer": "The provided evidence does not contain sufficient information to answer this question.",
+        "generation_latency_ms": 28801.39,
+        "verification_latency_ms": 10.84,
+        "generation_done_reason": "stop",
+        "is_truncated": false,
+        "warning_or_error": null,
+        "has_insufficient_evidence": true,
+        "sources_cited": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5"
+        ],
+        "verification_status": "no_verifiable_claims",
+        "claim_count": 0,
+        "verdict_counts": {
+          "supported": 0,
+          "contradicted": 0,
+          "not_enough_info": 0,
+          "conflicting_evidence": 0,
+          "unverifiable": 0,
+          "token_budget_exceeded": 0,
+          "verification_error": 0
+        },
+        "claims_detail": []
+      }
+    }
+  ],
+  "aggregate_summary": {
+    "total_questions": 8,
+    "answerable_count": 6,
+    "unanswerable_count": 2,
+    "unanswerable_properly_refused": 2,
+    "total_claims_extracted": 10,
+    "aggregate_verdict_counts": {
+      "supported": 3,
+      "contradicted": 1,
+      "not_enough_info": 5,
+      "conflicting_evidence": 1,
+      "unverifiable": 0,
+      "token_budget_exceeded": 0,
+      "verification_error": 0
+    },
+    "verification_status_counts": {
+      "supported": 1,
+      "needs_review": 4,
+      "no_verifiable_claims": 3
+    }
+  }
+}
