@@ -5,6 +5,21 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def isolated_runtime(tmp_path, monkeypatch):
+    """Test symlink repair only in a temporary runtime, never the active venv."""
+    py_ver = f"python{sys.version_info.major}.{sys.version_info.minor}"
+    packages = tmp_path / "lib" / py_ver / "site-packages"
+    for relative in ["torch/lib", "faiss/.dylibs"]:
+        (packages / relative).mkdir(parents=True)
+    (packages / "torch/lib/libomp.dylib").write_bytes(b"test runtime")
+    (packages / "faiss/.dylibs/libomp.dylib").write_bytes(b"duplicate runtime")
+    monkeypatch.setattr(sys, "prefix", str(tmp_path))
+
+
 # Ensure project root is in sys.path
 _project_root = Path(__file__).resolve().parent.parent
 if str(_project_root) not in sys.path:
@@ -68,6 +83,7 @@ def test_missing_library_safety() -> None:
     print("\n--- Test 4: Missing Library Safety Check ---")
     # Test execution outside virtual environment guard
     import unittest.mock
+
     with unittest.mock.patch("scripts.patch_openmp.is_in_virtualenv", return_value=False):
         result = unify_openmp_runtimes(require_venv=True)
         assert result is False, "Utility should block execution when outside virtualenv."

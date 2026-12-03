@@ -39,7 +39,7 @@ from src.evaluation.runner import (
     verify_benchmark_run_integrity,
     verify_frozen_dataset,
 )
-from src.generation.generator import GroundedGenerationResult
+from src.generation.generator import GenerationOutcome, GroundedGenerationResult
 from src.generation.prompt_builder import SourceReference
 from src.retrieval.hybrid_retriever import HybridRetriever
 from src.retrieval.router import AdaptiveRetrievalRouter, RoutedRetrievalResult
@@ -298,6 +298,7 @@ def test_generation_metrics_required_facts_and_citations() -> None:
         sources=[source_ref],
         supporting_chunk_ids=["chunk_target"],
         supporting_pages=[2],
+        generation_outcome=GenerationOutcome.SUCCESS,
     )
 
     assert metrics.answerability_handling_correct is True
@@ -323,6 +324,7 @@ def test_generation_metrics_negation_inversion() -> None:
         sources=[],
         supporting_chunk_ids=[],
         supporting_pages=[],
+        generation_outcome=GenerationOutcome.SUCCESS,
     )
     assert metrics.has_negation_inversion is True
     assert metrics.lexical_required_fact_coverage == 0.0
@@ -339,6 +341,7 @@ def test_generation_metrics_unanswerable_abstention() -> None:
         sources=[],
         supporting_chunk_ids=[],
         supporting_pages=[],
+        generation_outcome=GenerationOutcome.SUCCESS,
     )
 
     assert metrics.is_abstention is True
@@ -357,6 +360,7 @@ def test_generation_metrics_unanswerable_unsupported_answer() -> None:
         sources=[],
         supporting_chunk_ids=[],
         supporting_pages=[],
+        generation_outcome=GenerationOutcome.SUCCESS,
     )
 
     assert metrics.is_abstention is False
@@ -943,6 +947,7 @@ def test_partially_answerable_aspect_handling() -> None:
         sources=[SourceReference("[S1]", "c_part_1", "doc.pdf", 3, "snippet")],
         supporting_chunk_ids=["c_part_1"],
         supporting_pages=[3],
+        generation_outcome=GenerationOutcome.SUCCESS,
     )
     assert gen_metrics.answerability_handling_correct is True
     assert gen_metrics.question_level_citation_grounding_precision == 1.0
@@ -1031,6 +1036,7 @@ def test_citation_metrics_zero_citations_returns_none() -> None:
         sources=[],
         supporting_chunk_ids=["chunk_target_1"],
         supporting_pages=[1],
+        generation_outcome=GenerationOutcome.SUCCESS,
     )
     assert ans_metrics.total_citations_count == 0
     assert ans_metrics.question_level_citation_grounding_precision is None
@@ -1044,6 +1050,7 @@ def test_citation_metrics_zero_citations_returns_none() -> None:
         sources=[],
         supporting_chunk_ids=[],
         supporting_pages=[],
+        generation_outcome=GenerationOutcome.SUCCESS,
     )
     assert unans_metrics.total_citations_count == 0
     assert unans_metrics.question_level_citation_grounding_precision is None
@@ -1066,6 +1073,7 @@ def test_citation_metrics_irrelevant_citations() -> None:
         sources=[source_ref],
         supporting_chunk_ids=["chunk_target_1"],
         supporting_pages=[1],
+        generation_outcome=GenerationOutcome.SUCCESS,
     )
     assert metrics.total_citations_count == 1
     assert metrics.valid_citations_count == 0
@@ -1085,6 +1093,7 @@ def test_citation_metrics_partially_correct_citations() -> None:
         sources=[s1, s2],
         supporting_chunk_ids=["chunk_target_1", "chunk_target_2"],
         supporting_pages=[1, 2],
+        generation_outcome=GenerationOutcome.SUCCESS,
     )
     assert metrics.total_citations_count == 2
     assert metrics.valid_citations_count == 1
@@ -1103,6 +1112,7 @@ def test_citation_metrics_duplicate_citations_do_not_inflate_recall() -> None:
         sources=[s1],
         supporting_chunk_ids=["chunk_target_1"],
         supporting_pages=[1],
+        generation_outcome=GenerationOutcome.SUCCESS,
     )
     assert metrics.total_citations_count == 2
     assert metrics.valid_citations_count == 2
@@ -1122,6 +1132,7 @@ def test_citation_metrics_multiple_supporting_chunks() -> None:
         sources=[s1, s2],
         supporting_chunk_ids=["chunk_target_1", "chunk_target_2", "chunk_target_3"],
         supporting_pages=[1, 2, 3],
+        generation_outcome=GenerationOutcome.SUCCESS,
     )
     assert metrics.total_citations_count == 2
     assert metrics.valid_citations_count == 2
@@ -1857,6 +1868,7 @@ def test_duplicate_citations_do_not_inflate_recall_micro_and_question() -> None:
         sources=sources,
         supporting_chunk_ids=supporting_chunks,
         supporting_pages=[1],
+        generation_outcome=GenerationOutcome.SUCCESS,
     )
 
     # 3 citation occurrences, but only 1 unique chunk cited
@@ -2387,3 +2399,1799 @@ def test_generate_master_report(tmp_path: Path) -> None:
     assert top_summary["run_id"] == "test_run_master"
     assert len(top_summary["completion_status"]) == 7
 
+
+# -----------------------------------------------------------------------------
+# 15. Generation Outcome Propagation & Eligibility Regression Tests (Step 2)
+# -----------------------------------------------------------------------------
+
+
+def test_fatal_generation_error_skips_verification_preserves_retrieval_and_fails_answerability(
+    mock_engine: BenchmarkExecutionEngine,
+) -> None:
+    """Fatal generation errors must set status='error', skip NLI, fail answerability, and preserve retrieval."""
+    mock_routed = MagicMock(spec=RoutedRetrievalResult)
+    mock_routed.results = [{"chunk_id": "c1", "page_number": 1, "document_id": "bct2marks.pdf"}]
+    mock_routed.retrieval_latency_ms = 3.0
+    mock_routed.rerank_latency_ms = 0.0
+    mock_routed.model_load_latency_ms = 0.0
+    mock_engine.router.route_and_retrieve.return_value = mock_routed
+
+    mock_engine.generator.generate_response.return_value = GroundedGenerationResult(
+        query="Explain Mempool?",
+        answer="An unexpected error occurred during generation: timed out",
+        sources=[SourceReference("[S1]", "c1", "bct2marks.pdf", 1, "mempool text")],
+        retrieval_strategy="hybrid",
+        retrieval_latency_ms=3.0,
+        generation_latency_ms=60002.0,
+        model_load_latency_ms=0.0,
+        total_latency_ms=60005.0,
+        prompt_tokens=None,
+        completion_tokens=None,
+        model_name="qwen3:4b",
+        has_insufficient_evidence=False,
+        done_reason=None,
+        is_truncated=False,
+        warning_or_error="Generation error: Request to Ollama timed out after 60.0s: timed out",
+        outcome=GenerationOutcome.ERROR,
+        fatal_error="Generation error: Request to Ollama timed out after 60.0s: timed out",
+    )
+
+    q = {
+        "question_id": "EXP-06",
+        "question": "Explain Mempool?",
+        "document_filename": "bct2marks.pdf",
+        "expected_answerability": "answerable",
+        "supporting_chunk_ids": ["c1"],
+        "supporting_pages": [1],
+        "required_facts": ["Mempool stores unconfirmed transactions before block inclusion."],
+    }
+
+    res = mock_engine.evaluate_question(q, BenchmarkConfiguration.FULL_AEG_RAG)
+
+    assert res.status == "error"
+    assert res.error_message is not None and "timed out" in res.error_message
+    assert res.generation_outcome == GenerationOutcome.ERROR.value
+    mock_engine.verifier_pipeline.verify.assert_not_called()
+    assert res.verification_metrics.verification_executed is False
+    # Retrieval metrics survive downstream generation timeout
+    assert res.retrieval_metrics.is_evaluable is True
+    assert res.retrieval_metrics.recall_at_5 == 1.0
+    assert res.retrieval_metrics.mrr_at_5 == 1.0
+    # Error text cannot count as correct answerability or earn fact/citation credit
+    assert res.generation_metrics.answerability_handling_correct is False
+    assert res.generation_metrics.is_abstention is False
+    assert res.generation_metrics.is_generation_eligible is False
+    assert res.generation_metrics.lexical_required_fact_coverage is None
+    assert res.generation_metrics.lexical_required_fact_coverage_binary is None
+    assert res.generation_metrics.question_level_citation_grounding_precision is None
+    assert res.generation_metrics.question_level_citation_grounding_recall is None
+    assert res.generation_metrics.total_citations_count == 0
+    assert res.generation_metrics.total_facts_count == 0
+
+
+def test_reasoning_only_and_empty_outputs_excluded_from_scoring_and_verification(
+    mock_engine: BenchmarkExecutionEngine,
+) -> None:
+    """Reasoning-only and empty outputs fail answerability, skip verification, and get no lexical credit."""
+    mock_routed = MagicMock(spec=RoutedRetrievalResult)
+    mock_routed.results = [{"chunk_id": "c1", "page_number": 1, "document_id": "bct2marks.pdf"}]
+    mock_routed.retrieval_latency_ms = 2.0
+    mock_routed.rerank_latency_ms = 0.0
+    mock_routed.model_load_latency_ms = 0.0
+    mock_engine.router.route_and_retrieve.return_value = mock_routed
+
+    # Reasoning-only output containing target fact terms, [S1], and refusal phrase inside CoT
+    mock_engine.generator.generate_response.return_value = GroundedGenerationResult(
+        query="What is nonce?",
+        answer=(
+            "[Truncated Deliberation: reached token limit]\n\n"
+            "Let me analyze evidence [S1]: A nonce is a number changed during Proof of Work [S1]. "
+            "The provided evidence does not contain sufficient information"
+        ),
+        sources=[SourceReference("[S1]", "c1", "bct2marks.pdf", 1, "nonce text")],
+        retrieval_strategy="hybrid",
+        retrieval_latency_ms=2.0,
+        generation_latency_ms=45000.0,
+        model_load_latency_ms=0.0,
+        total_latency_ms=45002.0,
+        prompt_tokens=500,
+        completion_tokens=1024,
+        model_name="qwen3:4b",
+        done_reason="length",
+        is_truncated=True,
+        nonfatal_warning="Generation truncated during internal reasoning.",
+        outcome=GenerationOutcome.REASONING_ONLY,
+    )
+
+    q_unans = {
+        "question_id": "EXP-UNANS",
+        "question": "Unrelated question?",
+        "document_filename": "bct2marks.pdf",
+        "expected_answerability": "unsupported_by_document",
+        "supporting_chunk_ids": [],
+        "supporting_pages": [],
+        "required_facts": [],
+    }
+    res_reason = mock_engine.evaluate_question(q_unans, BenchmarkConfiguration.FULL_AEG_RAG)
+
+    assert res_reason.status == "success"
+    assert res_reason.generation_outcome == GenerationOutcome.REASONING_ONLY.value
+    assert res_reason.resource_metrics.is_truncated is True
+    assert res_reason.resource_metrics.done_reason == "length"
+    mock_engine.verifier_pipeline.verify.assert_not_called()
+    assert res_reason.generation_metrics.answerability_handling_correct is False
+    assert res_reason.generation_metrics.is_abstention is False
+    assert res_reason.generation_metrics.is_correct_abstention is False
+    assert res_reason.generation_metrics.is_generation_eligible is False
+    assert res_reason.generation_metrics.total_citations_count == 0
+    assert res_reason.generation_metrics.lexical_required_fact_coverage is None
+
+    # Empty final output on an unanswerable question must also NOT count as abstention
+    mock_engine.generator.generate_response.return_value = GroundedGenerationResult(
+        query="Unrelated question?",
+        answer="",
+        sources=[],
+        retrieval_strategy="hybrid",
+        retrieval_latency_ms=2.0,
+        generation_latency_ms=500.0,
+        model_load_latency_ms=0.0,
+        total_latency_ms=502.0,
+        prompt_tokens=200,
+        completion_tokens=0,
+        model_name="qwen3:4b",
+        done_reason="stop",
+        is_truncated=False,
+        nonfatal_warning="Generation produced empty final output.",
+        outcome=GenerationOutcome.EMPTY_FINAL,
+    )
+    res_empty = mock_engine.evaluate_question(q_unans, BenchmarkConfiguration.FULL_AEG_RAG)
+
+    mock_engine.verifier_pipeline.verify.assert_not_called()
+    assert res_empty.generation_outcome == GenerationOutcome.EMPTY_FINAL.value
+    assert res_empty.generation_metrics.answerability_handling_correct is False
+    assert res_empty.generation_metrics.is_abstention is False
+    assert res_empty.generation_metrics.is_correct_abstention is False
+    assert res_empty.generation_metrics.is_generation_eligible is False
+
+
+def test_partial_direct_answer_truncation_propagation_and_legitimate_abstention(
+    mock_engine: BenchmarkExecutionEngine,
+) -> None:
+    """Partial finals stay distinct, set is_truncated=True, and verify; abstentions stay eligible."""
+    mock_routed = MagicMock(spec=RoutedRetrievalResult)
+    mock_routed.results = [{"chunk_id": "c1", "page_number": 1, "document_id": "bct2marks.pdf"}]
+    mock_routed.retrieval_latency_ms = 2.0
+    mock_routed.rerank_latency_ms = 0.0
+    mock_routed.model_load_latency_ms = 0.0
+    mock_engine.router.route_and_retrieve.return_value = mock_routed
+    mock_engine.verifier_pipeline.verify.return_value = MagicMock(claims=[], counts={})
+
+    # 1. Partial direct answer truncated without think tags -> eligible, truncated=True, verified
+    mock_engine.generator.generate_response.return_value = GroundedGenerationResult(
+        query="What is PoW?",
+        answer="[Truncated Answer: Response cut off at token limit]\n\nProof of Work uses a nonce [S1].",
+        sources=[SourceReference("[S1]", "c1", "bct2marks.pdf", 1, "nonce pow")],
+        retrieval_strategy="hybrid",
+        retrieval_latency_ms=2.0,
+        generation_latency_ms=10000.0,
+        model_load_latency_ms=0.0,
+        total_latency_ms=10002.0,
+        prompt_tokens=150,
+        completion_tokens=1024,
+        model_name="qwen3:4b",
+        done_reason="length",
+        is_truncated=True,
+        nonfatal_warning="Generation truncated before natural completion.",
+        outcome=GenerationOutcome.PARTIAL_FINAL,
+    )
+    q_ans = {
+        "question_id": "EXP-01",
+        "question": "What is PoW?",
+        "document_filename": "bct2marks.pdf",
+        "expected_answerability": "answerable",
+        "supporting_chunk_ids": ["c1"],
+        "supporting_pages": [1],
+        "required_facts": ["Proof of Work uses a nonce."],
+    }
+    res_partial = mock_engine.evaluate_question(q_ans, BenchmarkConfiguration.FULL_AEG_RAG)
+    assert res_partial.status == "success"
+    assert res_partial.generation_outcome == GenerationOutcome.PARTIAL_FINAL.value
+    assert res_partial.resource_metrics.is_truncated is True
+    assert res_partial.resource_metrics.done_reason == "length"
+    assert res_partial.generation_metrics.is_generation_eligible is True
+    assert res_partial.generation_metrics.facts_covered_count == 1
+    mock_engine.verifier_pipeline.verify.assert_called_once()
+
+    # 2. Legitimate abstention stays eligible and counts as correct abstention
+    mock_engine.verifier_pipeline.verify.reset_mock()
+    mock_engine.generator.generate_response.return_value = GroundedGenerationResult(
+        query="Out of scope?",
+        answer="The provided evidence does not contain sufficient information to answer this question.",
+        sources=[],
+        retrieval_strategy="hybrid",
+        retrieval_latency_ms=2.0,
+        generation_latency_ms=2000.0,
+        model_load_latency_ms=0.0,
+        total_latency_ms=2002.0,
+        prompt_tokens=150,
+        completion_tokens=30,
+        model_name="qwen3:4b",
+        has_insufficient_evidence=True,
+        done_reason="stop",
+        is_truncated=False,
+        outcome=GenerationOutcome.SUCCESS,
+    )
+    q_oos = {
+        "question_id": "EXP-OOS",
+        "question": "Out of scope?",
+        "document_filename": "bct2marks.pdf",
+        "expected_answerability": "out_of_scope_unanswerable",
+        "supporting_chunk_ids": [],
+        "supporting_pages": [],
+        "required_facts": [],
+    }
+    res_abs = mock_engine.evaluate_question(q_oos, BenchmarkConfiguration.FULL_AEG_RAG)
+    assert res_abs.generation_outcome == GenerationOutcome.SUCCESS.value
+    assert res_abs.generation_metrics.is_abstention is True
+    assert res_abs.generation_metrics.answerability_handling_correct is True
+    assert res_abs.generation_metrics.is_correct_abstention is True
+    assert res_abs.generation_metrics.is_generation_eligible is True
+
+
+def test_outcome_summary_diagnostics_and_conditional_denominators() -> None:
+    """Verify mutually exclusive outcome counts, backend done_reason truncation, and conditional denominators."""
+    def _res(
+        qid: str,
+        outcome: GenerationOutcome,
+        *,
+        ans_ok: bool,
+        expected_ans: str = "answerable",
+        fact_cov: float | None = 1.0,
+        facts_cov: int = 1,
+        facts_tot: int = 1,
+        cites_valid: int = 1,
+        cites_tot: int = 1,
+        is_abs: bool = False,
+        is_cor_abs: bool | None = None,
+        done_reason: str | None = "stop",
+        is_trunc: bool = False,
+        c_tok: int | None = 50,
+        status: str = "success",
+    ) -> QuestionEvaluationResult:
+        eligible = outcome in {GenerationOutcome.SUCCESS, GenerationOutcome.PARTIAL_FINAL}
+        bin_cov = (
+            (1.0 if facts_cov == facts_tot else 0.0)
+            if (eligible and facts_tot > 0)
+            else None
+        )
+        unsupp_ans = (
+            False
+            if (not eligible and expected_ans != "answerable")
+            else (None if expected_ans == "answerable" else not is_abs)
+        )
+        cite_prec = (cites_valid / cites_tot) if (eligible and cites_tot > 0) else None
+        return QuestionEvaluationResult(
+            question_id=qid,
+            domain="Blockchain",
+            document_filename="bct2marks.pdf",
+            question_type="direct_factual",
+            expected_answerability=expected_ans,
+            retrieval_metrics=RetrievalMetrics(is_evaluable=(expected_ans == "answerable"), recall_at_5=1.0),
+            generation_metrics=GenerationMetrics(
+                lexical_required_fact_coverage=fact_cov if eligible else None,
+                lexical_required_fact_coverage_binary=bin_cov,
+                facts_covered_count=facts_cov if eligible else 0,
+                total_facts_count=facts_tot if eligible else 0,
+                answerability_handling_correct=ans_ok,
+                is_abstention=is_abs if eligible else False,
+                is_correct_abstention=is_cor_abs,
+                is_unsupported_answer=unsupp_ans,
+                has_negation_inversion=False,
+                question_level_citation_grounding_precision=cite_prec,
+                question_level_citation_grounding_recall=1.0 if eligible else None,
+                valid_citations_count=cites_valid if eligible else 0,
+                total_citations_count=cites_tot if eligible else 0,
+                target_chunks_cited_count=1 if eligible else 0,
+                target_chunks_count=1 if eligible else 0,
+                generation_outcome=outcome.value,
+                is_generation_eligible=eligible,
+                excluded_from_text_scoring=not eligible,
+            ),
+            verification_metrics=VerificationMetrics(
+                verification_executed=False,
+                total_claims=0,
+                supported_claims=0,
+                contradicted_claims=0,
+                not_enough_info_claims=0,
+                conflicting_evidence_claims=0,
+                unverifiable_claims=0,
+                token_budget_exceeded_claims=0,
+                verification_error_claims=0,
+            ),
+            resource_metrics=ResourceMetrics(
+                end_to_end_latency_ms=10.0,
+                retrieval_latency_ms=2.0,
+                rerank_latency_ms=0.0,
+                generation_latency_ms=8.0,
+                verification_latency_ms=0.0,
+                model_load_latency_ms=0.0,
+                initial_rss_mb=100.0,
+                final_rss_mb=100.0,
+                peak_rss_mb=100.0,
+                rss_delta_mb=0.0,
+                available_memory_mb=2000.0,
+                completion_tokens=c_tok,
+                is_truncated=is_trunc,
+                done_reason=done_reason,
+            ),
+            status=status,
+            generation_outcome=outcome.value,
+        )
+
+    batch = [
+        _res("Q1", GenerationOutcome.SUCCESS, ans_ok=True),
+        # Proves completion_tokens=1024 with done_reason="stop" does NOT count as token_limit_termination
+        _res("Q2", GenerationOutcome.SUCCESS, ans_ok=True, done_reason="stop", is_trunc=False, c_tok=1024),
+        # Proves completion_tokens=None with done_reason="stop" stays usable SUCCESS
+        _res("Q3", GenerationOutcome.SUCCESS, ans_ok=True, done_reason="stop", c_tok=None),
+        # Legitimate abstention on unanswerable
+        _res(
+            "Q4",
+            GenerationOutcome.SUCCESS,
+            ans_ok=True,
+            expected_ans="unsupported_by_document",
+            fact_cov=None,
+            facts_cov=0,
+            facts_tot=0,
+            cites_valid=0,
+            cites_tot=0,
+            is_abs=True,
+            is_cor_abs=True,
+        ),
+        # Partial final truncated at done_reason="length"
+        _res(
+            "Q5",
+            GenerationOutcome.PARTIAL_FINAL,
+            ans_ok=True,
+            fact_cov=0.5,
+            facts_cov=0,
+            facts_tot=1,
+            done_reason="length",
+            is_trunc=True,
+            c_tok=1024,
+        ),
+        # Reasoning-only truncated at done_reason="length"
+        _res("Q6", GenerationOutcome.REASONING_ONLY, ans_ok=False, done_reason="length", is_trunc=True, c_tok=1024),
+        # Empty final on unanswerable
+        _res(
+            "Q7",
+            GenerationOutcome.EMPTY_FINAL,
+            ans_ok=False,
+            expected_ans="unsupported_by_document",
+            is_cor_abs=False,
+            done_reason="stop",
+            c_tok=0,
+        ),
+        # Fatal generation error
+        _res("Q8", GenerationOutcome.ERROR, ans_ok=False, done_reason=None, c_tok=None, status="error"),
+    ]
+
+    summary = aggregate_benchmark_metrics(batch)
+    out = summary["generation_outcomes"]
+
+    assert out["attempted_count"] == 8
+    assert out["usable_final_count"] == 4
+    assert out["partial_final_count"] == 1
+    assert out["reasoning_only_count"] == 1
+    assert out["empty_final_count"] == 1
+    assert out["uncertain_count"] == 0
+    assert out["generation_error_count"] == 1
+    assert (
+        out["usable_final_count"]
+        + out["partial_final_count"]
+        + out["reasoning_only_count"]
+        + out["empty_final_count"]
+        + out["uncertain_count"]
+        + out["generation_error_count"]
+        == out["attempted_count"]
+    )
+    # Q5 and Q6 had done_reason='length'; Q2 had completion_tokens=1024 with done_reason='stop' -> count == 2
+    assert out["token_limit_termination_count"] == 2
+
+    micro_gen = summary["micro_averages"]["generation"]
+    # End-to-end answerability: 5 correct out of 8 attempted = 0.6250
+    assert micro_gen["end_to_end_answerability_denominator"] == 8
+    assert micro_gen["answerability_handling_accuracy"] == pytest.approx(5 / 8, rel=1e-3)
+    # Excluded Q6, Q7, Q8 from lexical/citation scoring
+    assert micro_gen["eligible_text_scoring_questions"] == 5
+    assert micro_gen["excluded_text_scoring_questions"] == 3
+    # Lexical fact coverage pooled strictly over Q1(1/1), Q2(1/1), Q3(1/1), Q5(0.5/1) = 3.5 / 4 = 0.875
+    assert micro_gen["lexical_required_fact_coverage"] == pytest.approx(0.875, rel=1e-3)
+
+    cond_usable = summary["conditional_usable_metrics"]["micro"]["usable_final_only"]
+    assert cond_usable["denominator"] == 4
+    assert cond_usable["excluded_count"] == 4
+    assert cond_usable["answerability_handling_accuracy"] == 1.0
+    assert cond_usable["lexical_required_fact_coverage"] == 1.0
+    assert cond_usable["unanswerable_denominator"] == 1
+    assert cond_usable["unanswerable_excluded_count"] == 1
+    assert cond_usable["correct_abstention_rate"] == 1.0
+
+    # Markdown report includes Generation Outcome Diagnostics section
+    spec = get_configuration_spec(BenchmarkConfiguration.FULL_AEG_RAG)
+    meta = collect_system_metadata()
+    md = generate_markdown_report(spec, summary, meta)
+    assert "Generation Outcome Diagnostics & Eligibility" in md
+    assert "Token-Limit Terminations (`done_reason='length'`)" in md
+
+
+def test_stage2_exception_preserves_retrieval_metrics_and_fails_safely(
+    mock_engine: BenchmarkExecutionEngine,
+) -> None:
+    """If Stage 2 generator raises an exception after retrieval succeeds, Stage 1 retrieval metrics survive."""
+    mock_engine.retriever.retrieve.return_value = [
+        {"chunk_id": "c_target", "page_number": 4, "document_id": "bct2marks.pdf"}
+    ]
+    mock_engine.generator.generate_response.side_effect = RuntimeError("Unexpected client pipe failure")
+
+    q = {
+        "question_id": "EXP-PIPE-ERR",
+        "question": "Explain PoW?",
+        "document_filename": "bct2marks.pdf",
+        "expected_answerability": "answerable",
+        "supporting_chunk_ids": ["c_target"],
+        "supporting_pages": [4],
+        "required_facts": ["PoW uses mining."],
+    }
+
+    res = mock_engine.evaluate_question(q, BenchmarkConfiguration.HYBRID_RAG)
+    assert res.status == "error"
+    assert "Unexpected client pipe failure" in str(res.error_message)
+    assert res.generation_outcome == GenerationOutcome.ERROR.value
+    assert res.retrieval_metrics.is_evaluable is True
+    assert res.retrieval_metrics.recall_at_5 == 1.0
+    assert res.retrieval_metrics.mrr_at_5 == 1.0
+    assert res.generation_metrics.answerability_handling_correct is False
+    assert res.generation_metrics.is_abstention is False
+    assert res.generation_metrics.is_generation_eligible is False
+    assert res.generation_metrics.total_facts_count == 0
+    assert res.verification_metrics.verification_executed is False
+
+
+# -----------------------------------------------------------------------------
+# 16. Step 2B: Generation-Metric Eligibility & Legacy Compatibility Tests
+# -----------------------------------------------------------------------------
+
+
+def test_missing_outcome_with_empty_or_whitespace_never_usable() -> None:
+    """Missing outcome with blank text (and even explicit SUCCESS on blank text) must resolve to EMPTY_FINAL."""
+    for raw in ("", "   \n\t  ", "<think>reasoning</think>\n   "):
+        for mode in ("strict", "allow_untyped_prose"):
+            m = compute_generation_metrics(
+                generated_answer=raw,
+                required_facts=[],
+                expected_answerability="unsupported_by_document",
+                sources=[],
+                supporting_chunk_ids=[],
+                supporting_pages=[],
+                generation_outcome=None,
+                legacy_compatibility_mode=mode,
+            )
+            assert m.generation_outcome == GenerationOutcome.EMPTY_FINAL.value
+            assert m.eligibility_status == "ineligible"
+            assert m.is_generation_eligible is False
+            assert m.excluded_from_text_scoring is True
+            assert m.answerability_handling_correct is False
+            assert m.is_abstention is False
+            assert m.is_correct_abstention is False
+
+    # Even if an upstream caller passes SUCCESS with blank text, empty text cannot qualify as usable
+    m_forced = compute_generation_metrics(
+        generated_answer="   ",
+        required_facts=["Nonce definition."],
+        expected_answerability="answerable",
+        sources=[],
+        supporting_chunk_ids=["c1"],
+        supporting_pages=[1],
+        generation_outcome=GenerationOutcome.SUCCESS,
+    )
+    assert m_forced.generation_outcome == GenerationOutcome.EMPTY_FINAL.value
+    assert m_forced.is_generation_eligible is False
+    assert m_forced.answerability_handling_correct is False
+
+
+def test_missing_outcome_with_recognized_legacy_failures_and_wrappers() -> None:
+    """Recognized legacy error prefixes and wrappers must stay ineligible under both strict and compat modes."""
+    s1 = SourceReference("[S1]", "c1", "bct2marks.pdf", 1, "nonce definition")
+    legacy_errors = [
+        "An unexpected error occurred during generation: timed out",
+        "Error generating answer: Connection refused to 11434",
+    ]
+    for err_text in legacy_errors:
+        for mode in ("strict", "allow_untyped_prose"):
+            m = compute_generation_metrics(
+                generated_answer=err_text,
+                required_facts=["A nonce is used for mining."],
+                expected_answerability="answerable",
+                sources=[s1],
+                supporting_chunk_ids=["c1"],
+                supporting_pages=[1],
+                generation_outcome=None,
+                legacy_compatibility_mode=mode,
+            )
+            assert m.generation_outcome == GenerationOutcome.ERROR.value
+            assert m.eligibility_status == "ineligible"
+            assert m.is_generation_eligible is False
+            assert m.answerability_handling_correct is False
+            assert m.lexical_required_fact_coverage is None
+            assert m.total_facts_count == 0
+            assert m.total_citations_count == 0
+
+    m_delib = compute_generation_metrics(
+        generated_answer="[Truncated Deliberation: limit]\n\nLet's analyze nonce [S1].",
+        required_facts=["nonce"],
+        expected_answerability="answerable",
+        sources=[s1],
+        supporting_chunk_ids=["c1"],
+        supporting_pages=[1],
+        generation_outcome=None,
+    )
+    assert m_delib.generation_outcome == GenerationOutcome.REASONING_ONLY.value
+    assert m_delib.eligibility_status == "ineligible"
+    assert m_delib.is_generation_eligible is False
+    assert m_delib.lexical_required_fact_coverage is None
+    assert m_delib.total_citations_count == 0
+
+
+def test_missing_outcome_ordinary_factual_prose_strict_vs_compat() -> None:
+    """Missing outcome must expose unknown_eligibility by default and never promote old records to success."""
+    s1 = SourceReference("[S1]", "c1", "bct2marks.pdf", 1, "nonce definition")
+    prose = "A nonce is a variable number changed during Proof of Work mining [S1]."
+    facts = ["A nonce is a variable number changed during Proof of Work."]
+
+    # Default strict mode refuses to invent SUCCESS
+    strict_m = compute_generation_metrics(
+        generated_answer=prose,
+        required_facts=facts,
+        expected_answerability="answerable",
+        sources=[s1],
+        supporting_chunk_ids=["c1"],
+        supporting_pages=[1],
+    )
+    assert strict_m.generation_outcome == GenerationOutcome.UNKNOWN.value
+    assert strict_m.eligibility_status == "unknown_eligibility"
+    assert strict_m.is_generation_eligible is False
+    assert strict_m.excluded_from_text_scoring is True
+    assert strict_m.answerability_handling_correct is False
+    assert strict_m.lexical_required_fact_coverage is None
+    assert strict_m.total_citations_count == 0
+
+    # Explicit opt-in compatibility scores text while keeping generation_outcome='unknown' (NOT 'success')
+    compat_m = compute_generation_metrics(
+        generated_answer=prose,
+        required_facts=facts,
+        expected_answerability="answerable",
+        sources=[s1],
+        supporting_chunk_ids=["c1"],
+        supporting_pages=[1],
+        legacy_compatibility_mode="allow_untyped_prose",
+    )
+    assert compat_m.generation_outcome == GenerationOutcome.UNKNOWN.value
+    assert compat_m.eligibility_status == "legacy_compat_eligible"
+    assert compat_m.is_generation_eligible is True
+    assert compat_m.excluded_from_text_scoring is False
+    assert compat_m.answerability_handling_correct is True
+    assert compat_m.lexical_required_fact_coverage is not None and compat_m.lexical_required_fact_coverage > 0.6
+    assert compat_m.valid_citations_count == 1
+
+
+def test_legitimate_answer_discussing_timeout_errors_not_misclassified() -> None:
+    """Prose containing words like 'timeout', 'error', and 'reasoning' must stay eligible when not a failure."""
+    s1 = SourceReference("[S1]", "c1", "network.pdf", 2, "RPC timeout error handling")
+    ans = (
+        "Timeout errors happen when an RPC node fails to reply before the deadline, "
+        "which requires careful error recovery and timeout reasoning [S1]."
+    )
+    facts = ["Timeout errors occur when an RPC node misses the deadline."]
+
+    explicit_m = compute_generation_metrics(
+        generated_answer=ans,
+        required_facts=facts,
+        expected_answerability="answerable",
+        sources=[s1],
+        supporting_chunk_ids=["c1"],
+        supporting_pages=[2],
+        generation_outcome=GenerationOutcome.SUCCESS,
+    )
+    assert explicit_m.generation_outcome == GenerationOutcome.SUCCESS.value
+    assert explicit_m.eligibility_status == "eligible"
+    assert explicit_m.is_generation_eligible is True
+    assert explicit_m.answerability_handling_correct is True
+    assert explicit_m.valid_citations_count == 1
+    assert explicit_m.lexical_required_fact_coverage is not None and explicit_m.lexical_required_fact_coverage > 0.6
+
+    compat_m = compute_generation_metrics(
+        generated_answer=ans,
+        required_facts=facts,
+        expected_answerability="answerable",
+        sources=[s1],
+        supporting_chunk_ids=["c1"],
+        supporting_pages=[2],
+        legacy_compatibility_mode="allow_untyped_prose",
+    )
+    assert compat_m.generation_outcome == GenerationOutcome.UNKNOWN.value
+    assert compat_m.eligibility_status == "legacy_compat_eligible"
+    assert compat_m.is_generation_eligible is True
+    assert compat_m.valid_citations_count == 1
+
+
+def test_explicit_successful_abstention_failed_generation_and_partial_final_metrics() -> None:
+    """Verify explicit SUCCESS abstention, explicit ERROR failure, and PARTIAL_FINAL banner-stripped scoring."""
+    s1 = SourceReference("[S1]", "c1", "bct2marks.pdf", 1, "consensus nonce")
+
+    abs_m = compute_generation_metrics(
+        generated_answer="The provided evidence does not contain sufficient information to answer this question.",
+        required_facts=[],
+        expected_answerability="temporal_unanswerable",
+        sources=[],
+        supporting_chunk_ids=[],
+        supporting_pages=[],
+        has_insufficient_evidence=True,
+        generation_outcome=GenerationOutcome.SUCCESS,
+    )
+    assert abs_m.generation_outcome == GenerationOutcome.SUCCESS.value
+    assert abs_m.eligibility_status == "eligible"
+    assert abs_m.is_generation_eligible is True
+    assert abs_m.is_abstention is True
+    assert abs_m.answerability_handling_correct is True
+    assert abs_m.is_correct_abstention is True
+
+    err_m = compute_generation_metrics(
+        generated_answer="Consensus uses nonce [S1].",
+        required_facts=["Consensus uses nonce."],
+        expected_answerability="answerable",
+        sources=[s1],
+        supporting_chunk_ids=["c1"],
+        supporting_pages=[1],
+        generation_outcome=GenerationOutcome.ERROR,
+    )
+    assert err_m.generation_outcome == GenerationOutcome.ERROR.value
+    assert err_m.eligibility_status == "ineligible"
+    assert err_m.is_generation_eligible is False
+    assert err_m.answerability_handling_correct is False
+    assert err_m.lexical_required_fact_coverage is None
+    assert err_m.total_citations_count == 0
+
+    partial_m = compute_generation_metrics(
+        generated_answer="[Truncated Answer: Response cut off at token limit]\n\nConsensus uses a nonce [S1]. Extra",
+        required_facts=["Consensus uses a nonce."],
+        expected_answerability="answerable",
+        sources=[s1],
+        supporting_chunk_ids=["c1"],
+        supporting_pages=[1],
+        generation_outcome=GenerationOutcome.PARTIAL_FINAL,
+    )
+    assert partial_m.generation_outcome == GenerationOutcome.PARTIAL_FINAL.value
+    assert partial_m.eligibility_status == "eligible"
+    assert partial_m.is_generation_eligible is True
+    assert partial_m.answerability_handling_correct is True
+    assert partial_m.facts_covered_count == 1
+    assert partial_m.valid_citations_count == 1
+
+
+def test_master_report_new_schema_and_explicit_legacy_schema_handling(tmp_path: Path) -> None:
+    """master_report must cleanly handle both explicit_v2 and legacy_inferred schemas without false success."""
+    from src.evaluation.master_report import analyze_cold_vs_warm, generate_master_report
+
+    def _write_cfg_jsonl(base: Path, cfg_name: str, rows: list[dict[str, object]]) -> None:
+        cfg_dir = base / cfg_name
+        cfg_dir.mkdir(parents=True, exist_ok=True)
+        (cfg_dir / "results.jsonl").write_text(
+            "\n".join(json.dumps(r) for r in rows) + "\n",
+            encoding="utf-8",
+        )
+
+    # 1. Explicit v2 schema run (including valid prose mentioning 'timed out' and 'truncated')
+    new_dir = tmp_path / "new_run"
+    new_rows = [
+        {
+            "question_id": "Q1",
+            "status": "success",
+            "error_message": None,
+            "generation_outcome": "success",
+            "generated_answer": "An RPC client timed out and truncated logs during retry [S1].",
+            "generation": {"is_generation_eligible": True, "generation_outcome": "success"},
+            "verification": {"total_claims": 1, "supported_claims": 1},
+            "resource": {
+                "end_to_end_latency_ms": 100.0,
+                "retrieval_latency_ms": 5.0,
+                "rerank_latency_ms": 0.0,
+                "generation_latency_ms": 90.0,
+                "verification_latency_ms": 5.0,
+                "peak_rss_mb": 200.0,
+                "available_memory_mb": 3000.0,
+                "is_truncated": False,
+                "done_reason": "stop",
+                "completion_tokens": 25,
+            },
+        },
+        {
+            "question_id": "Q2",
+            "status": "success",
+            "error_message": None,
+            "generation_outcome": "partial_final",
+            "generated_answer": "[Truncated Answer: limit]\n\nPartial factual answer [S1].",
+            "generation": {"is_generation_eligible": True, "generation_outcome": "partial_final"},
+            "verification": {"total_claims": 1, "supported_claims": 1},
+            "resource": {
+                "end_to_end_latency_ms": 200.0,
+                "retrieval_latency_ms": 5.0,
+                "rerank_latency_ms": 0.0,
+                "generation_latency_ms": 190.0,
+                "verification_latency_ms": 5.0,
+                "peak_rss_mb": 200.0,
+                "available_memory_mb": 3000.0,
+                "is_truncated": True,
+                "done_reason": "length",
+                "completion_tokens": 1024,
+            },
+        },
+        {
+            "question_id": "Q3",
+            "status": "error",
+            "error_message": "Generation error: timed out",
+            "generation_outcome": "error",
+            "generated_answer": "Error generating answer: timed out",
+            "generation": {"is_generation_eligible": False, "generation_outcome": "error"},
+            "verification": {"total_claims": 0},
+            "resource": {
+                "end_to_end_latency_ms": 60000.0,
+                "retrieval_latency_ms": 5.0,
+                "rerank_latency_ms": 0.0,
+                "generation_latency_ms": 59995.0,
+                "verification_latency_ms": 0.0,
+                "peak_rss_mb": 200.0,
+                "available_memory_mb": 3000.0,
+                "is_truncated": False,
+                "done_reason": None,
+                "completion_tokens": None,
+            },
+        },
+    ]
+    for cfg in BenchmarkConfiguration:
+        _write_cfg_jsonl(new_dir, cfg.value, new_rows)
+
+    profile_new = analyze_cold_vs_warm(new_dir / BenchmarkConfiguration.FULL_AEG_RAG.value / "results.jsonl")
+    assert profile_new["schema_mode"] == "explicit_v2"
+    assert profile_new["generation_timeouts"] == ["Q3"]  # Q1 prose mentioning 'timed out' is NOT flagged
+    assert profile_new["truncated_responses_count"] == 1  # Only Q2 (done_reason='length'), not Q1
+    diag_new = profile_new["outcome_diagnostics"]
+    assert diag_new["attempted_count"] == 3
+    assert diag_new["usable_final_count"] == 1
+    assert diag_new["partial_final_count"] == 1
+    assert diag_new["generation_error_count"] == 1
+    assert diag_new["eligible_text_scoring_count"] == 2
+    assert diag_new["excluded_text_scoring_count"] == 1
+    assert diag_new["token_limit_termination_count"] == 1
+
+    meta_new = collect_system_metadata()
+    meta_new["is_dry_run"] = True
+    empty_new_master = {
+        cfg.value: {
+            "total_questions": 3,
+            "micro_averages": {"retrieval": {}, "generation": {}, "verification": {}, "resources": {}},
+            "question_macro_averages": {"retrieval": {}, "generation": {}, "verification": {}},
+            "unweighted_macro_averages": {"retrieval": {}, "generation": {}, "verification": {}},
+        }
+        for cfg in BenchmarkConfiguration
+    }
+    md_new, top_new = generate_master_report(
+        base_run_id="new_audit_check",
+        master_summary=empty_new_master,
+        metadata=meta_new,
+        run_base_dir=new_dir,
+    )
+    c_new_full = top_new["completion_status"][BenchmarkConfiguration.FULL_AEG_RAG.value]
+    assert c_new_full["schema_mode"] == "explicit_v2"
+    assert c_new_full["outcome_diagnostics"]["usable_final_count"] == 1
+    assert c_new_full["outcome_diagnostics"]["partial_final_count"] == 1
+    assert c_new_full["outcome_diagnostics"]["generation_error_count"] == 1
+    assert "Legacy Compatibility Accounting" not in md_new
+    assert "`explicit_v2`" in md_new
+
+    # 2. Legacy schema run (missing generation_outcome / done_reason)
+    legacy_dir = tmp_path / "legacy_run"
+    legacy_rows = [
+        {
+            "question_id": "L1",
+            "status": "success",
+            "error_message": None,
+            "generated_answer": "Ordinary untyped factual answer [S1].",
+            "verification": {"total_claims": 1, "supported_claims": 1},
+            "resource": {
+                "end_to_end_latency_ms": 100.0,
+                "retrieval_latency_ms": 5.0,
+                "rerank_latency_ms": 0.0,
+                "generation_latency_ms": 95.0,
+                "verification_latency_ms": 0.0,
+                "peak_rss_mb": 200.0,
+                "available_memory_mb": 3000.0,
+                "is_truncated": False,
+                "completion_tokens": 500,
+            },
+        },
+        {
+            "question_id": "L2",
+            "status": "success",
+            "error_message": None,
+            "generated_answer": "An unexpected error occurred during generation: timed out",
+            "verification": {"total_claims": 1, "not_enough_info_claims": 1},
+            "resource": {
+                "end_to_end_latency_ms": 60000.0,
+                "retrieval_latency_ms": 5.0,
+                "rerank_latency_ms": 0.0,
+                "generation_latency_ms": 59995.0,
+                "verification_latency_ms": 0.0,
+                "peak_rss_mb": 200.0,
+                "available_memory_mb": 3000.0,
+                "is_truncated": False,
+                "completion_tokens": None,
+            },
+        },
+        {
+            "question_id": "L3",
+            "status": "success",
+            "error_message": None,
+            "generated_answer": "[Truncated Deliberation: limit]\n\nLet me analyze...",
+            "verification": {"total_claims": 0},
+            "resource": {
+                "end_to_end_latency_ms": 40000.0,
+                "retrieval_latency_ms": 5.0,
+                "rerank_latency_ms": 0.0,
+                "generation_latency_ms": 39995.0,
+                "verification_latency_ms": 0.0,
+                "peak_rss_mb": 200.0,
+                "available_memory_mb": 3000.0,
+                "is_truncated": False,
+                "completion_tokens": 1024,
+            },
+        },
+    ]
+    for cfg in BenchmarkConfiguration:
+        _write_cfg_jsonl(legacy_dir, cfg.value, legacy_rows)
+
+    meta = collect_system_metadata()
+    meta["is_dry_run"] = True
+    empty_master = {
+        cfg.value: {
+            "total_questions": 3,
+            "micro_averages": {"retrieval": {}, "generation": {}, "verification": {}, "resources": {}},
+            "question_macro_averages": {"retrieval": {}, "generation": {}, "verification": {}},
+            "unweighted_macro_averages": {"retrieval": {}, "generation": {}, "verification": {}},
+        }
+        for cfg in BenchmarkConfiguration
+    }
+    md_legacy, top_legacy = generate_master_report(
+        base_run_id="legacy_audit_check",
+        master_summary=empty_master,
+        metadata=meta,
+        run_base_dir=legacy_dir,
+    )
+    c_full = top_legacy["completion_status"][BenchmarkConfiguration.FULL_AEG_RAG.value]
+    assert c_full["schema_mode"] == "legacy_inferred"
+    # L1 untyped prose must stay unknown (usable_final_count == 0, NEVER promoted to verified success)
+    assert c_full["outcome_diagnostics"]["usable_final_count"] == 0
+    assert c_full["outcome_diagnostics"]["unknown_outcome_count"] == 1
+    assert c_full["outcome_diagnostics"]["generation_error_count"] == 1
+    assert c_full["outcome_diagnostics"]["reasoning_only_count"] == 1
+    assert c_full["outcome_diagnostics"]["token_limit_termination_count"] == 1
+    assert c_full["generation_timeouts"] == ["L2"]
+    assert "Legacy Compatibility Accounting" in md_legacy
+
+
+# -----------------------------------------------------------------------------
+# 14. Step 3 Regression Tests: Residency Isolation, Lifecycle & Timing
+# -----------------------------------------------------------------------------
+
+
+class _StatefulFakeReranker:
+    """Zero-download stateful reranker simulating real CrossEncoderReranker lifecycle."""
+
+    model_name = "fake-reranker"
+
+    def __init__(self, device: str = "cpu", load_delay_s: float = 0.0) -> None:
+        self.device = device
+        self.load_delay_s = load_delay_s
+        self._model: object | None = None
+        self.model_load_latency_ms: float = 0.0
+        self.load_calls = 0
+        self.unload_calls = 0
+        self.rerank_calls = 0
+        self.fail_unload = False
+        self.fail_load = False
+
+    @property
+    def is_loaded(self) -> bool:
+        return self._model is not None
+
+    @property
+    def model(self) -> object:
+        if self._model is None:
+            self.ensure_loaded()
+        return self._model
+
+    def ensure_loaded(self) -> float:
+        import time as _t
+
+        if self._model is not None:
+            return 0.0
+        self.load_calls += 1
+        t0 = _t.perf_counter()
+        if self.load_delay_s > 0:
+            _t.sleep(self.load_delay_s)
+        if self.fail_load:
+            self.model_load_latency_ms = 0.0
+            return 0.0
+        self._model = object()
+        self.model_load_latency_ms = (_t.perf_counter() - t0) * 1000.0
+        return self.model_load_latency_ms
+
+    def unload_model(self) -> None:
+        self.unload_calls += 1
+        if not self.fail_unload:
+            self._model = None
+            self.model_load_latency_ms = 0.0
+
+    def rerank(self, query: str, candidates: list[dict], top_k: int | None = None) -> list[dict]:
+        self.rerank_calls += 1
+        if self._model is None:
+            self.ensure_loaded()
+        limit = top_k if top_k is not None else len(candidates)
+        return list(candidates[:limit])
+
+
+class _StatefulFakeNLIVerifier:
+    """Zero-download stateful NLI verifier simulating real NLIVerifier lifecycle."""
+
+    model_name = "fake-nli"
+
+    def __init__(self, device_name: str = "cpu", load_delay_s: float = 0.0) -> None:
+        self.device_name = device_name
+        self.load_delay_s = load_delay_s
+        self._model: object | None = None
+        self.model_load_latency_ms: float = 0.0
+        self.load_calls = 0
+        self.unload_calls = 0
+        self.verify_calls = 0
+        self.fail_unload = False
+
+    @property
+    def is_loaded(self) -> bool:
+        return self._model is not None
+
+    def ensure_loaded(self) -> None:
+        import time as _t
+
+        if self._model is not None:
+            return
+        self.load_calls += 1
+        t0 = _t.perf_counter()
+        if self.load_delay_s > 0:
+            _t.sleep(self.load_delay_s)
+        self._model = object()
+        self.model_load_latency_ms = (_t.perf_counter() - t0) * 1000.0
+
+    def unload_model(self) -> None:
+        self.unload_calls += 1
+        if not self.fail_unload:
+            self._model = None
+            self.model_load_latency_ms = 0.0
+
+    def verify_all(self, pairs: list[tuple]) -> list:
+        from src.verification.models import ClaimVerificationResult, ClaimVerificationVerdict
+
+        self.verify_calls += 1
+        self.ensure_loaded()
+        out = []
+        for claim, alignment in pairs:
+            out.append(
+                ClaimVerificationResult(
+                    claim_id=claim.claim_id,
+                    claim_text=claim.text,
+                    verdict=(
+                        ClaimVerificationVerdict.SUPPORTED
+                        if claim.is_verifiable
+                        else ClaimVerificationVerdict.UNVERIFIABLE
+                    ),
+                    confidence=0.9 if claim.is_verifiable else 0.0,
+                    alignment_status=alignment.status,
+                    alignment_method=alignment.alignment_method,
+                    reason="fake nli",
+                    source_citations=claim.source_citations,
+                    is_short_circuited=not claim.is_verifiable,
+                )
+            )
+        return out
+
+
+def _build_stateful_test_engine(
+    rerank_delay_s: float = 0.0,
+    nli_delay_s: float = 0.0,
+    allow_reranker_cold_start: bool = False,
+) -> tuple[BenchmarkExecutionEngine, _StatefulFakeReranker, _StatefulFakeNLIVerifier]:
+    from src.retrieval.hybrid_retriever import HybridSearchResult
+
+    retriever = MagicMock(spec=HybridRetriever)
+    retriever.embedder = MagicMock(is_loaded=True, device="cpu")
+    hybrid_hits = [
+        HybridSearchResult(
+            chunk_id="c1",
+            score=0.05,
+            text="A nonce is a one-time variable modified by miners.",
+            metadata={"filename": "bct2marks.pdf", "page_number": 1},
+            dense_rank=1,
+            bm25_rank=1,
+            dense_score=0.9,
+            bm25_score=10.0,
+        )
+    ]
+    retriever.retrieve.return_value = hybrid_hits
+    retriever.retrieve_dense.return_value = hybrid_hits
+    retriever.retrieve_sparse.return_value = hybrid_hits
+
+    reranker = _StatefulFakeReranker(device="cpu", load_delay_s=rerank_delay_s)
+    router = AdaptiveRetrievalRouter(
+        hybrid_retriever=retriever,
+        reranker=reranker,
+    )
+    router.allow_reranker_cold_start = allow_reranker_cold_start
+    router_no_rerank = AdaptiveRetrievalRouter(
+        hybrid_retriever=retriever,
+        reranker=None,
+    )
+    router_no_rerank.allow_reranker_cold_start = allow_reranker_cold_start
+
+    generator = MagicMock()
+    generator.generate_response.return_value = GroundedGenerationResult(
+        query="q",
+        answer="A nonce is modified during mining [S1].",
+        sources=[SourceReference("[S1]", "c1", "bct2marks.pdf", 1, "preview")],
+        retrieval_strategy="hybrid",
+        retrieval_latency_ms=1.0,
+        generation_latency_ms=3.0,
+        model_load_latency_ms=0.0,
+        total_latency_ms=4.0,
+        prompt_tokens=15,
+        completion_tokens=10,
+        model_name="mock-model",
+        has_insufficient_evidence=False,
+        outcome=GenerationOutcome.SUCCESS,
+    )
+
+    from src.verification.evidence_aligner import EvidenceAligner
+
+    nli_verifier = _StatefulFakeNLIVerifier(device_name="cpu", load_delay_s=nli_delay_s)
+    aligner_bundled = EvidenceAligner(tokenizer=FakeTokenizer(), enable_multi_entry_bundling=True)
+    aligner_unbundled = EvidenceAligner(tokenizer=FakeTokenizer(), enable_multi_entry_bundling=False)
+    verifier_pipe = ClaimVerificationPipeline(
+        evidence_aligner=aligner_bundled,
+        nli_verifier=nli_verifier,
+    )
+    verifier_pipe_no_bundle = ClaimVerificationPipeline(
+        evidence_aligner=aligner_unbundled,
+        nli_verifier=nli_verifier,
+    )
+    verifier_pipe_no_nli = ClaimVerificationPipeline(
+        evidence_aligner=aligner_bundled,
+        enable_nli=False,
+    )
+    engine = BenchmarkExecutionEngine(
+        retriever=retriever,
+        router=router,
+        router_no_rerank=router_no_rerank,
+        reranker=reranker,
+        generator=generator,
+        verifier_pipeline=verifier_pipe,
+        verifier_pipeline_no_bundling=verifier_pipe_no_bundle,
+        verifier_pipeline_no_nli=verifier_pipe_no_nli,
+    )
+    return engine, reranker, nli_verifier
+
+
+def _complex_dataset() -> dict:
+    return {
+        "questions": [
+            {
+                "question_id": "EXP-01",
+                "question": "How does Proof-of-Work mining adjust nonce_val with IndexFlatIP verification?",
+                "document_filename": "bct2marks.pdf",
+                "domain": "Blockchain",
+                "expected_answerability": "answerable",
+                "supporting_chunk_ids": ["c1"],
+                "supporting_pages": [1],
+                "required_facts": ["nonce"],
+            },
+            {
+                "question_id": "EXP-02",
+                "question": "How does block_hash consensus validate chunk_id proofs across DistributedNodes?",
+                "document_filename": "bct2marks.pdf",
+                "domain": "Blockchain",
+                "expected_answerability": "answerable",
+                "supporting_chunk_ids": ["c1"],
+                "supporting_pages": [1],
+                "required_facts": ["nonce"],
+            },
+        ]
+    }
+
+
+def test_step3_residency_no_leak_after_ablation_no_routing(tmp_path: Path) -> None:
+    """C4 (ablation_no_routing) must never leak reranker or NLI residency into subsequent configs."""
+    from src.evaluation.configurations import ResidencyMode
+
+    engine, reranker, nli_verifier = _build_stateful_test_engine()
+    assert engine.router.allow_reranker_cold_start is False
+
+    runner = BenchmarkRunner(engine=engine, output_base_dir=tmp_path)
+    dataset = _complex_dataset()
+
+    # Run C4: unconditionally loads reranker and NLI during questions, then cleans up
+    s_c4 = runner.run_configuration(
+        BenchmarkConfiguration.ABLATION_NO_ROUTING,
+        dataset,
+        run_id="c4",
+        residency_mode=ResidencyMode.ISOLATED_COLD,
+    )
+    assert reranker.is_loaded is False
+    assert nli_verifier.is_loaded is False
+    assert reranker.rerank_calls == 2
+    assert s_c4["routing_summary"]["reranking_executed_count"] == 2
+    assert s_c4["residency_diagnostics"]["cleanup_outcome"]["status"] == "completed"
+
+    # Immediately run C3 and C6 on the exact same engine under default isolated_cold
+    s_c3 = runner.run_configuration(
+        BenchmarkConfiguration.FULL_AEG_RAG,
+        dataset,
+        run_id="c3",
+    )
+    assert s_c3["residency_mode"] == "isolated_cold"
+    assert s_c3["residency_diagnostics"]["post_preparation_residency"]["reranker_resident"] is False
+    assert s_c3["residency_diagnostics"]["post_preparation_residency"]["nli_verifier_resident"] is False
+    assert reranker.rerank_calls == 2  # zero additional rerank calls leaked from C4
+    assert s_c3["routing_summary"]["reranking_executed_count"] == 0
+    assert s_c3["routing_summary"]["skipped_due_to_cold_start_count"] == 2
+
+    rows_c3 = [
+        json.loads(line)
+        for line in (tmp_path / "c3" / "results.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    for row in rows_c3:
+        assert row["routing"]["initially_nominated_strategy"] == "hybrid_reranked"
+        assert row["routing"]["executed_strategy"] == "hybrid"
+        assert row["routing"]["reranking_requested"] is True
+        assert row["routing"]["reranking_executed"] is False
+        assert row["routing"]["skipped_due_to_cold_start"] is True
+        assert row["routing"]["reranker_resident_at_decision"] is False
+        assert "cold-start" in row["routing"]["skip_or_downgrade_reason"]
+
+    s_c6 = runner.run_configuration(
+        BenchmarkConfiguration.ABLATION_NO_NLI,
+        dataset,
+        run_id="c6",
+        residency_mode=ResidencyMode.ISOLATED_COLD,
+    )
+    assert s_c6["routing_summary"]["reranking_executed_count"] == 0
+    assert reranker.rerank_calls == 2
+
+
+def test_step3_standalone_and_sequential_initial_states_match(tmp_path: Path) -> None:
+    """Standalone runs must enforce the same initial residency even if components started dirty."""
+    from src.evaluation.configurations import ResidencyMode
+
+    dataset = _complex_dataset()
+
+    # Pre-dirty engine before standalone C6 under isolated_cold
+    eng_dirty, rer_dirty, nli_dirty = _build_stateful_test_engine()
+    rer_dirty.ensure_loaded()
+    nli_dirty.ensure_loaded()
+    runner_dirty = BenchmarkRunner(engine=eng_dirty, output_base_dir=tmp_path / "dirty_standalone")
+    s_standalone = runner_dirty.run_configuration(
+        BenchmarkConfiguration.ABLATION_NO_NLI,
+        dataset,
+        run_id="c6",
+        residency_mode=ResidencyMode.ISOLATED_COLD,
+    )
+
+    # Clean sequential C4 -> C6 under isolated_cold
+    eng_seq, _, _ = _build_stateful_test_engine()
+    runner_seq = BenchmarkRunner(engine=eng_seq, output_base_dir=tmp_path / "sequential")
+    runner_seq.run_configuration(
+        BenchmarkConfiguration.ABLATION_NO_ROUTING,
+        dataset,
+        run_id="c4",
+        residency_mode=ResidencyMode.ISOLATED_COLD,
+    )
+    s_seq = runner_seq.run_configuration(
+        BenchmarkConfiguration.ABLATION_NO_NLI,
+        dataset,
+        run_id="c6",
+        residency_mode=ResidencyMode.ISOLATED_COLD,
+    )
+
+    assert (
+        s_standalone["residency_diagnostics"]["post_preparation_residency"]
+        == s_seq["residency_diagnostics"]["post_preparation_residency"]
+    )
+    assert s_standalone["routing_summary"] == s_seq["routing_summary"]
+
+
+def test_step3_controlled_warm_preloads_enabled_components_only(tmp_path: Path) -> None:
+    """controlled_warm preloads config-enabled models before Q1 and lets adaptive routing rerank."""
+    from src.evaluation.configurations import ResidencyMode
+
+    engine, reranker, nli_verifier = _build_stateful_test_engine(rerank_delay_s=0.015, nli_delay_s=0.015)
+    runner = BenchmarkRunner(engine=engine, output_base_dir=tmp_path)
+    dataset = _complex_dataset()
+
+    # C3 (full_aeg_rag): enables BOTH reranker and NLI
+    s_c3 = runner.run_configuration(
+        BenchmarkConfiguration.FULL_AEG_RAG,
+        dataset,
+        run_id="c3_warm",
+        residency_mode=ResidencyMode.CONTROLLED_WARM,
+    )
+    prep_c3 = s_c3["residency_diagnostics"]
+    assert prep_c3["post_preparation_residency"]["reranker_resident"] is True
+    assert prep_c3["post_preparation_residency"]["nli_verifier_resident"] is True
+    assert prep_c3["preload_latency_ms"]["reranker_ms"] >= 10.0
+    assert prep_c3["preload_latency_ms"]["nli_verifier_ms"] >= 10.0
+    assert prep_c3["cleanup_outcome"]["status"] == "completed"
+    assert reranker.is_loaded is False
+    assert nli_verifier.is_loaded is False
+    assert s_c3["routing_summary"]["reranking_executed_count"] == 2
+    assert s_c3["routing_summary"]["skipped_due_to_cold_start_count"] == 0
+
+    rows_c3 = [
+        json.loads(line)
+        for line in (tmp_path / "c3_warm" / "results.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert rows_c3[0]["resource"]["model_load_latency_ms"] == 0.0  # Preload stayed outside Q1!
+    assert rows_c3[0]["routing"]["executed_strategy"] == "hybrid_reranked"
+    assert rows_c3[0]["routing"]["reranking_executed"] is True
+    assert rows_c3[0]["routing"]["reranker_resident_at_decision"] is True
+    assert rows_c3[0]["routing"]["nli_resident_at_decision"] is True
+
+    # C6 (ablation_no_nli): enables reranker, disables NLI -> preloads reranker ONLY
+    s_c6 = runner.run_configuration(
+        BenchmarkConfiguration.ABLATION_NO_NLI,
+        dataset,
+        run_id="c6_warm",
+        residency_mode=ResidencyMode.CONTROLLED_WARM,
+    )
+    prep_c6 = s_c6["residency_diagnostics"]
+    assert prep_c6["post_preparation_residency"]["reranker_resident"] is True
+    assert prep_c6["post_preparation_residency"]["nli_verifier_resident"] is False
+
+    # C5 (ablation_no_reranking): disables reranker, enables NLI -> preloads NLI ONLY
+    s_c5 = runner.run_configuration(
+        BenchmarkConfiguration.ABLATION_NO_RERANKING,
+        dataset,
+        run_id="c5_warm",
+        residency_mode=ResidencyMode.CONTROLLED_WARM,
+    )
+    prep_c5 = s_c5["residency_diagnostics"]
+    assert prep_c5["post_preparation_residency"]["reranker_resident"] is False
+    assert prep_c5["post_preparation_residency"]["nli_verifier_resident"] is True
+
+
+def test_step3_cleanup_runs_on_exception_and_failures_raise_clearly(tmp_path: Path) -> None:
+    """Mid-run exceptions trigger cleanup; inability to establish residency raises RuntimeError."""
+    from src.evaluation.configurations import ResidencyMode
+
+    engine, reranker, nli_verifier = _build_stateful_test_engine()
+    runner = BenchmarkRunner(engine=engine, output_base_dir=tmp_path)
+    dataset = _complex_dataset()
+
+    orig_eval = engine.evaluate_question
+    call_idx = 0
+
+    def _boom_on_second(q_item: dict, cfg: object) -> QuestionEvaluationResult:
+        nonlocal call_idx
+        call_idx += 1
+        if call_idx == 2:
+            raise RuntimeError("Simulated mid-run hardware fault")
+        return orig_eval(q_item, cfg)
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(engine, "evaluate_question", _boom_on_second)
+        with pytest.raises(RuntimeError, match="Simulated mid-run hardware fault"):
+            runner.run_configuration(
+                BenchmarkConfiguration.ABLATION_NO_ROUTING,
+                dataset,
+                run_id="c4_crash",
+                residency_mode=ResidencyMode.ISOLATED_COLD,
+            )
+
+    assert reranker.is_loaded is False
+    assert nli_verifier.is_loaded is False
+    crashed_meta = json.loads((tmp_path / "c4_crash" / "metadata.json").read_text(encoding="utf-8"))
+    assert crashed_meta["residency_diagnostics"]["execution_completed"] is False
+    assert crashed_meta["residency_diagnostics"]["cleanup_outcome"]["status"] == "completed"
+    assert "Simulated mid-run hardware fault" in crashed_meta["residency_diagnostics"]["execution_error"]
+
+    # Non-unloadable resident reranker must fail clearly in isolated_cold
+    reranker.ensure_loaded()
+    reranker.fail_unload = True
+    with pytest.raises(RuntimeError, match="Failed to unload component"):
+        runner.run_configuration(
+            BenchmarkConfiguration.FULL_AEG_RAG,
+            dataset,
+            run_id="cannot_unload",
+            residency_mode=ResidencyMode.ISOLATED_COLD,
+        )
+    reranker.fail_unload = False
+    reranker.unload_model()
+
+    # Non-loadable reranker must fail clearly in controlled_warm
+    reranker.fail_load = True
+    with pytest.raises(RuntimeError, match="Failed to establish preloaded state"):
+        runner.run_configuration(
+            BenchmarkConfiguration.FULL_AEG_RAG,
+            dataset,
+            run_id="cannot_load",
+            residency_mode=ResidencyMode.CONTROLLED_WARM,
+        )
+
+
+def test_step3_lazy_load_timing_without_double_counting(tmp_path: Path) -> None:
+    """Lazy loads in C4 isolated_cold record in model_load_latency_ms and never double count."""
+    from src.evaluation.configurations import ResidencyMode
+
+    engine, _, _ = _build_stateful_test_engine(rerank_delay_s=0.02, nli_delay_s=0.02)
+    runner = BenchmarkRunner(engine=engine, output_base_dir=tmp_path)
+    dataset = _complex_dataset()
+
+    runner.run_configuration(
+        BenchmarkConfiguration.ABLATION_NO_ROUTING,
+        dataset,
+        run_id="c4_timing",
+        residency_mode=ResidencyMode.ISOLATED_COLD,
+    )
+    rows = [
+        json.loads(line)
+        for line in (tmp_path / "c4_timing" / "results.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert rows[0]["status"] == "success"
+    assert rows[1]["status"] == "success"
+    q1_res, q2_res = rows[0]["resource"], rows[1]["resource"]
+
+    # Q1 incurred lazy reranker + lazy NLI loads (>= ~40ms combined), captured inside model_load_latency_ms & E2E
+    assert q1_res["model_load_latency_ms"] >= 35.0
+    assert q1_res["end_to_end_latency_ms"] >= q1_res["model_load_latency_ms"]
+    # Pure rerank & verification latencies exclude lazy load time
+    assert q1_res["rerank_latency_ms"] < 15.0
+    assert q1_res["verification_latency_ms"] < 15.0
+    assert (q1_res["nli_inference_latency_ms"] or 0.0) < 15.0
+    # Q2 runs from warm resident memory
+    assert q2_res["model_load_latency_ms"] == 0.0
+
+
+def test_step3_master_report_uses_explicit_rerank_flags_not_latency_proxy(tmp_path: Path) -> None:
+    """master_report prefers explicit routing.reranking_executed over rerank_latency_ms > 0."""
+    from src.evaluation.master_report import analyze_cold_vs_warm, generate_master_report
+
+    run_dir = tmp_path / "explicit_report"
+    cfg_val = BenchmarkConfiguration.FULL_AEG_RAG.value
+    cfg_dir = run_dir / cfg_val
+    cfg_dir.mkdir(parents=True)
+
+    # Record has rerank_latency_ms=5.0 (> 0 noise), yet routing.reranking_executed=False!
+    row = {
+        "question_id": "EXP-01",
+        "status": "success",
+        "generation_outcome": "success",
+        "generated_answer": "Grounded answer.",
+        "routing": {
+            "initially_nominated_strategy": "hybrid_reranked",
+            "executed_strategy": "hybrid",
+            "reranking_requested": True,
+            "reranking_executed": False,
+            "skipped_due_to_cold_start": True,
+            "skip_or_downgrade_reason": "cold-start disabled",
+            "reranker_resident_at_decision": False,
+            "nli_resident_at_decision": False,
+        },
+        "verification": {"total_claims": 1, "supported_claims": 1},
+        "resource": {
+            "end_to_end_latency_ms": 20.0,
+            "retrieval_latency_ms": 2.0,
+            "rerank_latency_ms": 5.0,
+            "generation_latency_ms": 10.0,
+            "verification_latency_ms": 3.0,
+            "peak_rss_mb": 200.0,
+            "available_memory_mb": 4000.0,
+            "is_truncated": False,
+        },
+    }
+    (cfg_dir / "results.jsonl").write_text(json.dumps(row) + "\n", encoding="utf-8")
+    (cfg_dir / "metadata.json").write_text(
+        json.dumps({"residency_mode": "isolated_cold", "residency_diagnostics": {}}),
+        encoding="utf-8",
+    )
+
+    cw = analyze_cold_vs_warm(cfg_dir / "results.jsonl")
+    assert cw["resource_details"]["routing_telemetry_mode"] == "explicit"
+    assert cw["resource_details"]["rerank_executed_count"] == 0
+    assert cw["resource_details"]["rerank_nonzero_count"] == 1
+
+    meta = collect_system_metadata()
+    meta["is_dry_run"] = True
+    meta["residency_mode"] = "isolated_cold"
+    master_summary = {
+        cfg.value: {
+            "total_questions": 1,
+            "residency_mode": "isolated_cold",
+            "micro_averages": {"retrieval": {}, "generation": {}, "verification": {}, "resources": {}},
+            "question_macro_averages": {"retrieval": {}, "generation": {}, "verification": {}},
+            "unweighted_macro_averages": {"retrieval": {}, "generation": {}, "verification": {}},
+        }
+        for cfg in BenchmarkConfiguration
+    }
+    md, top = generate_master_report("step3_flag_test", master_summary, meta, run_dir)
+    assert "explicit `reranking_executed` flags" in md
+    assert "'full_aeg_rag': 0" in md
+    assert "never unloads live Python model objects" in md
+    assert "Ollama" in md
+    assert top["residency_profiles"][cfg_val]["residency_mode"] == "isolated_cold"
+
+
+def test_step3_controlled_warm_resource_budget_downgrade_recorded(tmp_path: Path) -> None:
+    """Even in controlled_warm, RSS budget violations downgrade reranking with explicit reason."""
+    from src.evaluation.configurations import ResidencyMode
+
+    engine, _, _ = _build_stateful_test_engine()
+    engine.router.max_process_rss_mb = 1.0  # Force deterministic RSS budget downgrade
+    runner = BenchmarkRunner(engine=engine, output_base_dir=tmp_path)
+    summary = runner.run_configuration(
+        BenchmarkConfiguration.FULL_AEG_RAG,
+        _complex_dataset(),
+        run_id="c3_rss_gated",
+        residency_mode=ResidencyMode.CONTROLLED_WARM,
+    )
+    assert summary["routing_summary"]["reranking_requested_count"] == 2
+    assert summary["routing_summary"]["reranking_executed_count"] == 0
+    assert summary["routing_summary"]["skipped_due_to_cold_start_count"] == 0
+
+    rows = [
+        json.loads(line)
+        for line in (tmp_path / "c3_rss_gated" / "results.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert rows[0]["routing"]["reranker_resident_at_decision"] is True
+    assert rows[0]["routing"]["skipped_due_to_cold_start"] is False
+    assert "exceeds configured memory budget" in (rows[0]["routing"]["skip_or_downgrade_reason"] or "")
+
+
+def test_step3_cli_dry_run_smoke_both_residency_modes(tmp_path: Path, frozen_dataset_path: Path) -> None:
+    """Verify scripts/run_phase7b6b_benchmark.py --dry-run succeeds under both residency modes."""
+    import sys as _sys
+    from scripts.run_phase7b6b_benchmark import main as cli_main
+
+    for mode in ("isolated_cold", "controlled_warm"):
+        run_id = f"dry_run_step3_{mode}"
+        argv = [
+            "run_phase7b6b_benchmark.py",
+            "--config",
+            "all",
+            "--dataset",
+            str(frozen_dataset_path),
+            "--output-dir",
+            str(tmp_path),
+            "--limit",
+            "10",
+            "--dry-run",
+            "--run-id",
+            run_id,
+            "--residency-mode",
+            mode,
+        ]
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(_sys, "argv", argv)
+            cli_main()
+
+        out_dir = tmp_path / run_id
+        assert (out_dir / "report.md").is_file()
+        top = json.loads((out_dir / "top_level_experiment_summary.json").read_text(encoding="utf-8"))
+        assert top["residency_profiles"]["full_aeg_rag"]["residency_mode"] == mode
+        c3_sum = json.loads((out_dir / "full_aeg_rag" / "summary_metrics.json").read_text(encoding="utf-8"))
+        # First 10 frozen questions include EXP-10 (nominates HYBRID_RERANKED)
+        assert c3_sum["routing_summary"]["reranking_requested_count"] >= 1
+        assert c3_sum["routing_summary"]["reranking_executed_count"] == (
+            c3_sum["routing_summary"]["reranking_requested_count"] if mode == "controlled_warm" else 0
+        )
+
+
+# -----------------------------------------------------------------------------
+# 15. Step 4 Regression Tests: Consistent Claim Extraction & NLI Eligibility
+# -----------------------------------------------------------------------------
+
+
+def _make_step4_verifier_pipelines() -> tuple[ClaimVerificationPipeline, ClaimVerificationPipeline, MagicMock]:
+    from src.verification.evidence_aligner import EvidenceAligner
+    from src.verification.models import ClaimVerificationResult
+
+    nli_spy = MagicMock()
+
+    def _stub_verify_all(pairs: list[tuple]) -> list:
+        out = []
+        for claim, alignment in pairs:
+            out.append(
+                ClaimVerificationResult(
+                    claim_id=claim.claim_id,
+                    claim_text=claim.text,
+                    verdict=ClaimVerificationVerdict.SUPPORTED,
+                    confidence=0.91,
+                    alignment_status=alignment.status,
+                    alignment_method=alignment.alignment_method,
+                    reason="stub NLI supported",
+                    source_citations=list(claim.source_citations),
+                    is_short_circuited=False,
+                )
+            )
+        return out
+
+    nli_spy.verify_all.side_effect = _stub_verify_all
+    aligner = EvidenceAligner(tokenizer=FakeTokenizer())
+
+    pipe_on = ClaimVerificationPipeline(
+        evidence_aligner=aligner,
+        nli_verifier=nli_spy,
+        enable_nli=True,
+    )
+    pipe_off = ClaimVerificationPipeline(
+        evidence_aligner=aligner,
+        nli_verifier=nli_spy,
+        enable_nli=False,
+    )
+    return pipe_on, pipe_off, nli_spy
+
+
+def _step4_gen_result(
+    answer: str,
+    *,
+    outcome: GenerationOutcome = GenerationOutcome.SUCCESS,
+    is_truncated: bool = False,
+    has_insufficient: bool = False,
+    fatal_error: str | None = None,
+) -> GroundedGenerationResult:
+    return GroundedGenerationResult(
+        query="List hash properties.",
+        answer=answer,
+        sources=[SourceReference("S1", "c_hash", "bct2marks.pdf", 3, "Important properties include...")],
+        retrieval_strategy="hybrid",
+        retrieval_latency_ms=1.0,
+        generation_latency_ms=5.0,
+        model_load_latency_ms=0.0,
+        total_latency_ms=6.0,
+        prompt_tokens=20,
+        completion_tokens=25,
+        model_name="qwen3:4b",
+        has_insufficient_evidence=has_insufficient,
+        done_reason="length" if is_truncated else "stop",
+        is_truncated=is_truncated,
+        outcome=outcome,
+        fatal_error=fatal_error,
+    )
+
+
+def test_step4_canonical_abstention_zero_verifiable_claims_both_modes() -> None:
+    """Canonical abstentions produce zero verifiable claims cleanly with NLI on and off."""
+    pipe_on, pipe_off, nli_spy = _make_step4_verifier_pipelines()
+    abstention = _step4_gen_result(
+        "The provided evidence does not contain sufficient information to answer this question.",
+        has_insufficient=True,
+    )
+    evidence = [{"chunk_id": "c_hash", "text": "Unrelated chunk.", "metadata": {"filename": "bct2marks.pdf"}}]
+
+    res_on = pipe_on.verify(abstention, evidence)
+    res_off = pipe_off.verify(abstention, evidence)
+
+    assert nli_spy.verify_all.call_count == 0
+    for res in (res_on, res_off):
+        assert res.status == "no_verifiable_claims"
+        assert res.claims == []
+        assert res.verifiable_claim_count == 0
+        assert res.extracted_claim_count == 1
+        assert res.excluded_claim_count == 1
+        assert res.excluded_claims[0].reason == "meta_discourse_or_abstention"
+        m = compute_verification_metrics(res, "unsupported_by_document", [])
+        assert m.total_claims == 0
+        assert m.verifiable_claims_count == 0
+        assert m.nli_disabled_claims == 0
+
+
+def test_step4_identical_factual_input_produces_identical_eligible_claims_on_and_off() -> None:
+    """Identical EXP-04 and include/includes text emits identical claim IDs/text without calling NLI when disabled."""
+    pipe_on, pipe_off, nli_spy = _make_step4_verifier_pipelines()
+    gen = _step4_gen_result(
+        "The essential functional and security properties of a cryptographic hash function "
+        "include deterministic output [S1], fixed-length digest [S1], fast computation [S1], "
+        "pre-image resistance [S1], second pre-image resistance [S1], and collision resistance [S1]. "
+        "The digest pipeline also includes collision checks [S1]."
+    )
+    evidence = [
+        {
+            "chunk_id": "c_hash",
+            "text": (
+                "Important properties include deterministic output, fixed-length digest, "
+                "fast computation, pre-image resistance, second pre-image resistance, and collision resistance. "
+                "Digest pipeline checks collision resistance."
+            ),
+            "metadata": {"filename": "bct2marks.pdf", "page_number": 3},
+        }
+    ]
+
+    res_off = pipe_off.verify(gen, evidence)
+    assert nli_spy.verify_all.call_count == 0
+    assert res_off.status == "nli_disabled"
+    assert res_off.verifiable_claim_count == 2
+    assert all(r.verification.verdict == ClaimVerificationVerdict.NLI_DISABLED for r in res_off.claims)
+
+    res_on = pipe_on.verify(gen, evidence)
+    assert nli_spy.verify_all.call_count == 1
+    assert res_on.status == "supported"
+    assert [(c.claim_id, c.text, c.source_citations) for c in res_on.verifiable_claims] == [
+        (c.claim_id, c.text, c.source_citations) for c in res_off.verifiable_claims
+    ]
+    assert [c.claim.claim_id for c in res_on.claims] == [c.claim.claim_id for c in res_off.claims]
+
+
+def test_step4_mixed_and_partial_final_outcomes_consistent_across_modes() -> None:
+    """Mixed verifiable+nonfactual, partial-final, and failed generation share identical filtering."""
+    pipe_on, pipe_off, nli_spy = _make_step4_verifier_pipelines()
+    evidence = [
+        {
+            "chunk_id": "c_hash",
+            "text": "Important properties include deterministic output and fixed-length digest.",
+            "metadata": {"filename": "bct2marks.pdf", "page_number": 3},
+        }
+    ]
+
+    # 1. Mixed factual + fragment + question: only factual claim goes to NLI / NLI_DISABLED
+    mixed = _step4_gen_result(
+        "Important hash properties include deterministic output [S1]. "
+        "Deterministic fixed-length digest. What else matters?"
+    )
+    r_off = pipe_off.verify(mixed, evidence)
+    assert nli_spy.verify_all.call_count == 0
+    r_on = pipe_on.verify(mixed, evidence)
+    assert len(nli_spy.verify_all.call_args[0][0]) == 1  # Non-verifiable fragment/question excluded from NLI
+
+    assert r_on.verifiable_claim_count == r_off.verifiable_claim_count == 1
+    assert r_on.excluded_claim_count == r_off.excluded_claim_count == 2
+    assert [c.verification.verdict for c in r_on.claims] == [
+        ClaimVerificationVerdict.SUPPORTED,
+        ClaimVerificationVerdict.UNVERIFIABLE,
+        ClaimVerificationVerdict.UNVERIFIABLE,
+    ]
+    assert [c.verification.verdict for c in r_off.claims] == [
+        ClaimVerificationVerdict.NLI_DISABLED,
+        ClaimVerificationVerdict.UNVERIFIABLE,
+        ClaimVerificationVerdict.UNVERIFIABLE,
+    ]
+
+    # 2. Partial final retains complete sentence only and keeps incomplete trailing text out
+    partial = _step4_gen_result(
+        "[Truncated Answer: hit max_tokens]\n\n"
+        "Hash properties include deterministic output [S1]. Second pre-image resistance also includes",
+        outcome=GenerationOutcome.PARTIAL_FINAL,
+        is_truncated=True,
+    )
+    p_off = pipe_off.verify(partial, evidence)
+    p_on = pipe_on.verify(partial, evidence)
+    assert p_off.verifiable_claim_count == p_on.verifiable_claim_count == 1
+    assert p_off.claims[0].claim.text == p_on.claims[0].claim.text == "Hash properties include deterministic output."
+    assert p_off.claims[0].claim.is_from_truncated is True
+
+    # 3. Failed/reasoning-only outputs produce zero verifiable claims in both modes
+    failed = _step4_gen_result(
+        "An unexpected error occurred during generation: timed out",
+        outcome=GenerationOutcome.ERROR,
+        fatal_error="timeout",
+    )
+    f_off = pipe_off.verify(failed, evidence)
+    f_on = pipe_on.verify(failed, evidence)
+    assert f_off.claims == f_on.claims == []
+    assert f_off.status == f_on.status == "no_verifiable_claims"
+
+
+def test_step4_summary_denominators_match_across_nli_enabled_and_disabled() -> None:
+    """Aggregate summary claim denominators must match between NLI-on and NLI-off runs."""
+    pipe_on, pipe_off, _ = _make_step4_verifier_pipelines()
+    evidence = [
+        {
+            "chunk_id": "c_hash",
+            "text": "Hash properties include deterministic output and collision resistance.",
+            "metadata": {"filename": "bct2marks.pdf", "page_number": 3},
+        }
+    ]
+    suite = [
+        (
+            "EXP-04",
+            "answerable",
+            _step4_gen_result(
+                "The properties of a cryptographic hash function include deterministic output [S1]."
+            ),
+        ),
+        (
+            "EXP-16",
+            "unsupported_by_document",
+            _step4_gen_result(
+                "The provided evidence does not contain sufficient information to answer this question.",
+                has_insufficient=True,
+            ),
+        ),
+        (
+            "EXP-14",
+            "partially_answerable",
+            _step4_gen_result(
+                "A transaction includes cryptographic hashes [S1]. Short noun phrase."
+            ),
+        ),
+    ]
+
+    dummy_res = ResourceMetrics(10.0, 2.0, 0.0, 5.0, 3.0, 0.0, 100.0, 100.0, 100.0, 0.0, 1000.0)
+    results_on: list[QuestionEvaluationResult] = []
+    results_off: list[QuestionEvaluationResult] = []
+
+    for qid, ans_exp, gen_res in suite:
+        rep_on = pipe_on.verify(gen_res, evidence)
+        rep_off = pipe_off.verify(gen_res, evidence)
+        gm = compute_generation_metrics(
+            generated_answer=gen_res.answer,
+            required_facts=[],
+            expected_answerability=ans_exp,
+            sources=gen_res.sources,
+            supporting_chunk_ids=["c_hash"],
+            supporting_pages=[3],
+            has_insufficient_evidence=gen_res.has_insufficient_evidence,
+            generation_outcome=gen_res.outcome,
+        )
+        rm = RetrievalMetrics(is_evaluable=(ans_exp == "answerable"), recall_at_5=1.0)
+        results_on.append(
+            QuestionEvaluationResult(
+                question_id=qid,
+                domain="Blockchain",
+                document_filename="bct2marks.pdf",
+                question_type="direct",
+                expected_answerability=ans_exp,
+                retrieval_metrics=rm,
+                generation_metrics=gm,
+                verification_metrics=compute_verification_metrics(rep_on, ans_exp, ["c_hash"]),
+                resource_metrics=dummy_res,
+            )
+        )
+        results_off.append(
+            QuestionEvaluationResult(
+                question_id=qid,
+                domain="Blockchain",
+                document_filename="bct2marks.pdf",
+                question_type="direct",
+                expected_answerability=ans_exp,
+                retrieval_metrics=rm,
+                generation_metrics=gm,
+                verification_metrics=compute_verification_metrics(rep_off, ans_exp, ["c_hash"]),
+                resource_metrics=dummy_res,
+            )
+        )
+
+    sum_on = aggregate_benchmark_metrics(results_on)["micro_averages"]["verification"]
+    sum_off = aggregate_benchmark_metrics(results_off)["micro_averages"]["verification"]
+
+    assert sum_on["total_claims_denominator"] == sum_off["total_claims_denominator"] == 3
+    assert sum_on["verifiable_claims_denominator"] == sum_off["verifiable_claims_denominator"] == 2
+    assert sum_on["excluded_claims_count"] == sum_off["excluded_claims_count"] == 2
+    assert sum_on["extracted_claims_count"] == sum_off["extracted_claims_count"] == 4
+    assert sum_on["nli_disabled_claims"] == 0
+    assert sum_off["nli_disabled_claims"] == sum_off["verifiable_claims_denominator"] == 2
+    assert sum_on["unverifiable_claim_rate"] == sum_off["unverifiable_claim_rate"]
+    assert sum_on["excluded_unanswerable_zero_claim_questions"] == sum_off["excluded_unanswerable_zero_claim_questions"]

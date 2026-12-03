@@ -15,22 +15,25 @@ Example:
 from __future__ import annotations
 
 import argparse
-import gc
 import logging
 from pathlib import Path
 import sys
 import time
 from typing import Any, Optional
 
+# Make direct script execution resolve the project package.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import numpy as np
-import torch
 
 from src.evaluation import (
     BenchmarkConfiguration,
     BenchmarkExecutionEngine,
     BenchmarkRunner,
+    ResidencyMode,
     collect_system_metadata,
     generate_master_report,
+    parse_residency_mode,
     verify_benchmark_run_integrity,
     verify_frozen_dataset,
 )
@@ -126,18 +129,34 @@ class MockTokenizer:
 
 
 class MockNLIVerifier:
-    """Deterministic mock NLI verifier without downloading RoBERTa weights."""
+    """Deterministic mock NLI verifier with stateful residency lifecycle for dry runs."""
 
     model_name = "mock-nli-distilroberta-base"
 
-    def __init__(self, **_: Any) -> None:
+    def __init__(self, is_loaded: bool = True, **_: Any) -> None:
         self.device_name = "cpu"
+        self._loaded = bool(is_loaded)
+        self.model_load_latency_ms = 0.0
+
+    @property
+    def is_loaded(self) -> bool:
+        return self._loaded
 
     def is_model_loaded(self) -> bool:
-        return True
+        return self._loaded
+
+    def ensure_loaded(self) -> None:
+        self._loaded = True
+
+    def unload_model(self) -> None:
+        self._loaded = False
+        self.model_load_latency_ms = 0.0
 
     def verify_all(self, pairs: list[tuple[Any, Any]]) -> list[Any]:
         from src.verification.models import ClaimVerificationResult, ClaimVerificationVerdict
+
+        if not self._loaded:
+            self.ensure_loaded()
 
         out: list[Any] = []
         for claim, alignment in pairs:
@@ -160,6 +179,41 @@ class MockNLIVerifier:
                 )
             )
         return out
+
+
+class MockReranker:
+    """Deterministic mock cross-encoder reranker with stateful residency lifecycle."""
+
+    model_name = "mock-ms-marco-MiniLM-L-6-v2"
+
+    def __init__(self, is_loaded: bool = False, device: str = "cpu") -> None:
+        self.device = device
+        self._loaded = bool(is_loaded)
+        self.model_load_latency_ms = 0.0
+
+    @property
+    def is_loaded(self) -> bool:
+        return self._loaded
+
+    @property
+    def model(self) -> Any:
+        if not self._loaded:
+            self.ensure_loaded()
+        return self
+
+    def ensure_loaded(self) -> float:
+        self._loaded = True
+        return 0.0
+
+    def unload_model(self) -> None:
+        self._loaded = False
+        self.model_load_latency_ms = 0.0
+
+    def rerank(self, query: str, candidates: list[Any], top_k: Optional[int] = None) -> list[Any]:
+        if not self._loaded:
+            self.ensure_loaded()
+        limit = top_k if top_k is not None else len(candidates)
+        return list(candidates[:limit])
 
 
 # -----------------------------------------------------------------------------
@@ -268,6 +322,13 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Custom run ID for output folder naming.",
     )
+    parser.add_argument(
+        "--residency-mode",
+        type=str,
+        default=ResidencyMode.ISOLATED_COLD.value,
+        choices=[m.value for m in ResidencyMode],
+        help="Model residency boundary policy across configurations (default: isolated_cold).",
+    )
     return parser.parse_args()
 
 
@@ -275,10 +336,12 @@ def main() -> None:
     args = parse_args()
     root = Path(__file__).resolve().parents[1]
     dataset_path = root / args.dataset
+    residency_mode = parse_residency_mode(args.residency_mode)
 
     logger.info("=== AEG-RAG Phase 7B.6B Evaluation Runner ===")
     logger.info(f"Target Configuration: {args.config}")
     logger.info(f"Dataset Path: {dataset_path}")
+    logger.info(f"Residency Mode: {residency_mode.value}")
     logger.info(f"Dry Run Mode: {args.dry_run}")
     if args.limit:
         logger.info(f"Question Limit: {args.limit}")
@@ -324,11 +387,11 @@ def main() -> None:
             sparse_top_k=5,
             final_top_k=5,
         )
-        router = AdaptiveRetrievalRouter(retriever, reranker=None)
-        router_no_rerank = router
-        reranker = None
+        reranker = MockReranker(is_loaded=False)
+        router = AdaptiveRetrievalRouter(retriever, reranker=reranker)
+        router_no_rerank = AdaptiveRetrievalRouter(retriever, reranker=None)
         generator = GroundedGenerator(llm_client=MockLLMClient())
-        mock_verifier = MockNLIVerifier()
+        mock_verifier = MockNLIVerifier(is_loaded=False)
         mock_tok = MockTokenizer(model_max_length=512)
         aligner_bundled = EvidenceAligner(tokenizer=mock_tok, enable_multi_entry_bundling=True)
         aligner_unbundled = EvidenceAligner(tokenizer=mock_tok, enable_multi_entry_bundling=False)
@@ -422,16 +485,9 @@ def main() -> None:
             run_id=cfg.value,
             limit=args.limit,
             is_dry_run=args.dry_run,
+            residency_mode=residency_mode,
         )
         master_summary[cfg.value] = summary
-
-        # Inter-configuration memory cleanup and cache release
-        gc.collect()
-        if torch.backends.mps.is_available():
-            try:
-                torch.mps.empty_cache()
-            except Exception:
-                pass
 
     # 5. Verify integrity across runs
     run_paths = [run_base_dir / cfg.value for cfg in configs_to_run]
@@ -442,6 +498,7 @@ def main() -> None:
         logger.info("\nGenerating top-level synthesis report across all seven configurations...")
         meta = collect_system_metadata()
         meta["is_dry_run"] = args.dry_run
+        meta["residency_mode"] = residency_mode.value
         generate_master_report(
             base_run_id=base_id,
             master_summary=master_summary,

@@ -1,13 +1,88 @@
 # AEG-RAG: Resource-Aware Adaptive Retrieval-Augmented Generation with Claim-Level Evidence Verification on Apple Silicon
 
+## Local application
+
+The repository now includes a loopback-only, single-user document workspace.
+It serves the frontend and backend together; Node.js and Streamlit are not required.
+
+### Start on macOS
+
+Double-click **Launch.command**, or run from the project root:
+
+```bash
+.venv/bin/python -m src.application.server --port 8765
+```
+
+Open http://127.0.0.1:8765. Keep the terminal running.
+Start Ollama separately with `ollama serve` if using the Python command.
+The launcher starts Ollama when the CLI is installed and the daemon is offline.
+
+Upload a text PDF (maximum 20 MB / 3,000 extracted chunks), select its checkbox,
+choose a locally installed model, and ask a question. Sources expose page numbers,
+extracted passages, and links to the original PDF. Optional NLI checks display
+individual claim verdicts; no overall correctness guarantee is implied.
+The interface supports removing documents, downloading an answer as plain text,
+and choosing hybrid or adaptive retrieval. Conversation messages last for the
+current page session; document storage persists in `.aeg_workspace/`.
+
+### Models and resource behavior
+
+`qwen3:4b` on the development Mac resolves to Thinking-2507, not the original
+hybrid-thinking Qwen3 release. An API `think: false` request does not establish that
+reasoning is disabled. The local app uses an explicit 3,072-token generation budget,
+8,192-token context, and 180-second request timeout so this model has room to finish.
+These application settings do not alter historical benchmark settings.
+The interface shows the actual selected model; generation may take a few minutes.
+
+Application version 0.2.0 adds guarded sentence localization for literal Q&A answers,
+finite change/change(s) predicate recognition, and source-bounded citation-group
+normalization. Original answer text is retained in API raw_answer; invalid citation
+references are flagged, not silently repaired. The localization profile remains
+opt-in outside the app, and NLI thresholds are unchanged.
+
+For an explicitly non-thinking candidate, install separately:
+
+```bash
+ollama pull qwen3:4b-instruct-2507-q4_K_M
+```
+
+This downloads approximately 2.5 GB. Refresh the model list after installation.
+The app prefers that exact tag if available; it remains a candidate requiring quality
+validation, not a proven improvement. An explicit `AEG_MODEL` environment variable
+selects the default, and `AEG_OLLAMA_URL` changes the local Ollama endpoint.
+
+The embedding, reranking, and NLI weights must be cached or downloadable on first use.
+Scanned PDFs require external OCR. The application queues at most four tasks and
+runs ML work sequentially to limit memory contention. Adaptive mode retains the
+existing no-cold-start reranker policy; it may skip reranking.
+
+### Verification and known limits
+
+HTTP-handler, queue, persistence, invalid-upload, and pipeline-contract tests live
+in `tests/test_application.py`. They exercise HTTP parsing in memory without
+opening a listener. They do not replace a real browser-to-server check.
+A real PDF was parsed, embedded, and persisted during development.
+The Mac-launched application has now passed live browser checks for PDF upload,
+duplicate detection, grounded answers, abstention, source-PDF links, and answer
+download, with no browser console errors observed. Shell access to live loopback
+services remains restricted. See VALIDATION.md for measured timings and observed
+NLI, extraction, and citation-format limitations.
+
+This is a local research application, not a multi-user Internet deployment.
+It binds to 127.0.0.1, checks Host/Origin, limits request sizes, escapes displayed
+content with DOM text nodes, and stores documents under content-hash identifiers.
+Claim verdicts, citations, and lexical metrics remain fallible model/proxy outputs.
+
+
+
 [![Python 3.11](https://img.shields.io/badge/python-3.11.18-blue.svg)](https://www.python.org/downloads/release/python-31118/)
 [![Platform](https://img.shields.io/badge/platform-Apple%20Silicon%20M4-black.svg)]()
 [![Hardware](https://img.shields.io/badge/memory-16GB%20Unified%20RAM-green.svg)]()
-[![Tests](https://img.shields.io/badge/tests-497%20passed-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/tests-574%20passed-brightgreen.svg)]()
 [![LLM](https://img.shields.io/badge/LLM-Qwen3--4B%20(Ollama%20Metal)-orange.svg)]()
 [![NLI](https://img.shields.io/badge/NLI-DistilRoBERTa--base%20(MPS)-purple.svg)]()
 
-**AEG-RAG** is a resource-aware, hallucination-resistant document question-answering architecture optimized for Apple Silicon (MacBook Air M4 / 16 GB unified memory). It dynamically balances retrieval complexity against system memory pressure, extracts generated claims into atomic propositions, and verifies them against retrieved multi-chunk evidence using local neural Natural Language Inference (NLI).
+**AEG-RAG** is a resource-aware, evidence-verifying document question-answering architecture optimized for Apple Silicon (MacBook Air M4 / 16 GB unified memory). It dynamically balances retrieval complexity against system memory pressure, extracts generated claims into atomic propositions, and verifies them against retrieved multi-chunk evidence using local neural Natural Language Inference (NLI).
 
 ---
 
@@ -52,7 +127,7 @@ User Query
 
 1. **Resource-Aware Adaptive Routing:** Avoids costly cross-encoder reranking on simple lookup queries while dynamically dispatching multi-hop queries to hybrid retrieval and cross-attention reranking.
 2. **Grounded Local Generation:** Employs quantized `Qwen3-4B` through the local Ollama Metal backend to enforce citation grounding (`[S1]`, `[S2]`) without cloud API dependency.
-3. **Claim-Level Evidence Alignment & Bundling:** Resolves cited and uncited claims, bundles complementary adjacent chunks to synthesize multi-passage evidence, and prevents truncation errors.
+3. **Claim-Level Evidence Alignment & Bundling:** Resolves cited and uncited claims, bundles complementary adjacent chunks to synthesize multi-passage evidence, and applies explicit evidence token limits. Generation truncation is reported separately.
 4. **Neural Entailment Verification:** Evaluates premise-hypothesis textual entailment on Apple Silicon Metal Performance Shaders (`mps`), producing fine-grained claim verdicts (`SUPPORTED`, `CONTRADICTED`, `NOT_ENOUGH_INFO`, `UNVERIFIABLE`).
 5. **Apple Silicon Hardware Optimization:** Enforces strict memory budgets, unified memory RSS tracking via `psutil`, device-synchronized stage timing (`torch.mps.synchronize()`), and automatic accelerator cache reclamation (`torch.mps.empty_cache()`).
 
@@ -132,7 +207,7 @@ The benchmark dataset (`data/evaluation/phase7b6_dataset_v2.json`, SHA-256: `1b7
 │       ├── metrics.py           # Micro, question-macro, and domain-macro aggregators
 │       ├── runner.py            # Synchronized benchmark runner & artifact streamer
 │       └── master_report.py     # 12-section cross-configuration synthesis reporter
-├── tests/                       # Comprehensive unit and regression test suite (497 tests)
+├── tests/                       # Comprehensive unit and regression test suite (574 tests)
 ├── scripts/                     # Operational CLI entry points & validation tools
 │   ├── run_phase7b6b_benchmark.py # Main benchmark execution CLI
 │   └── patch_openmp.py          # Clean OpenMP duplicate library handling
@@ -174,7 +249,7 @@ ollama pull qwen3:4b
 
 ### 3. Run the Automated Test Suite
 
-Run all 497 automated unit and regression tests:
+Run all 574 automated unit and regression tests:
 
 ```bash
 pytest tests/
@@ -218,3 +293,167 @@ Each completed configuration preserves:
 ## 🛡️ License & Academic Integrity
 
 Developed as part of a final-year research project on resource-efficient RAG architectures on Apple Silicon. Code released under the MIT License.
+
+### Two-model workflows
+
+After restarting the application, choose Single model, Automatic routing, Draft and
+review, or Compare answers in Research settings. Select a primary 4B model and a
+different installed 8B model as the advanced model. Install the latter on the Mac
+with `ollama pull qwen3:8b` (about 5.2 GB), then refresh the model list. Model roles
+are user-selected; the app validates installation and distinct names, not parameter counts.
+
+Automatic routing uses an initial transparent heuristic: multiple selected documents,
+more than 45 question words, or analysis/comparison keywords select the advanced model.
+It has not been calibrated as a difficulty predictor. A missing advanced model causes
+an actionable error when needed, rather than an undisclosed fallback.
+
+All workflows retrieve evidence once and run inference sequentially. The previous
+workflow model is unloaded before switching. Comparison retains two independent
+answers; review displays both the original draft and an evidence-based revision.
+The draft is untrusted input, and claim verification applies independently when enabled.
+If the second generation fails, the first answer is retained with a visible error.
+Model review does not establish factual correctness or improve accuracy by itself.
+8B memory use, latency and answer quality still require a live pilot on the target Mac.
+
+### Automatic routing policy v2
+
+Automatic mode also routes explicit multipart tasks, multiple question marks, numbered
+requests and current-information requests to the advanced model. Current-information
+routing does not provide web access: unsupported facts must still be declined.
+Simple definition-and-purpose questions can stay on the primary model.
+
+If the primary answer has actual NLI counts for insufficient support, contradiction,
+or conflicting evidence, automatic mode attempts one advanced review using the same
+retrieved evidence. Both answers and independent verification results remain visible.
+A failed advanced review retains the original; an unavailable advanced model produces
+a warning. Verification errors alone, no-claim refusals and disabled verification do
+not trigger review. This policy adds latency when it escalates and is not a correctness guarantee.
+
+Run `.venv/bin/python -m scripts.evaluate_app_routing` to inspect 18 authored policy
+cases across blockchain, English and grammar. These are regression examples, not
+held-out factual-answer accuracy measurements. Restart the server and reload the UI
+to activate these changes.
+
+### Retrieval index reuse
+
+The application retains at most one ordered document selection's FAISS/BM25 retriever,
+only when it contains at most 3,000 chunks. Different questions reuse indexes, not
+answers or evidence results. Larger selections still work without index retention.
+Uploads/deletions clear the cache; SQLite database/WAL file signatures also detect
+external writes. Document order is preserved to avoid changes in tied rankings.
+The sequential application worker owns this cache.
+
+Answer panels expose index setup and total retrieval times with a cache-hit indicator.
+The health endpoint now reports application_build, routing_policy and prompt_profile
+so restart verification does not depend only on visible controls. These are runtime
+code identifiers, not a claim that all model answers are supported.
+
+### Task workspace
+
+The Task selector supports document Q&A, exam-style answers, revision notes, practice
+quizzes, question selection, document comparison and code drafting. Detect study task
+uses explicit wording rules; select a task manually when detection is ambiguous.
+Document comparison requires at least two PDFs. Other study tasks require selected
+PDFs and use the existing retrieval/model routing/verification pipeline. Summaries
+cover retrieved excerpts rather than claiming exhaustive coverage of whole PDFs.
+Quizzes are generated practice material, and question priority is not an exam prediction.
+
+Task outputs are saved in a separate local artifacts SQLite database, preserving index
+cache reuse. Each draft, review or comparison output is saved independently. Saved
+outputs support text/PDF downloads, editing, revision browsing (latest 100 revisions
+in the UI), and optimistic revision checks. Editing removes the prior verification
+verdict from the new revision; it does not make edited text verified. Originals remain
+available. PDF export includes source references, claim status, warnings and page
+numbers; source passages remain inspectable in the answer interface.
+
+Code drafting uses the selected model without document retrieval or two-model review.
+Python fenced code receives syntax parsing only, not execution or correctness proof.
+The editor's Run calculation button evaluates a limited language of numeric/text
+constants, arithmetic, variable assignments and print. It does not run Python through
+eval/exec, start subprocesses, read files, use the network, import modules or run loops.
+General Python/shell execution and desktop application control are not connected.
+Those categories need a tested isolation mechanism and specific application/action
+integrations; this release must not be described as a general computer-control agent.
+No model training or fine-tuning was performed.
+
+New endpoints: GET /api/tasks (capabilities), POST /api/tasks (queued generation),
+GET/POST /api/artifacts (saved text), GET /api/artifacts/{id}?revision=N,
+GET /api/artifacts/{id}/pdf or /text, and POST /api/calculate (bounded calculation).
+The existing /api/chat endpoint remains compatible. New controls require restarting
+the server before refreshing the browser.
+
+AI-assisted file revision is also available: load a saved output, select Revise selected
+saved file, and describe the change in the question box. The model sees only that
+saved text and the edit request. A new revision is saved only after complete generation;
+old revisions remain available. AI editing has a conservative prompt-size bound; larger
+files can be edited manually or split. Edited material is explicitly not reverified.
+
+### Personal app handoffs
+
+App connections recognizes WhatsApp, Safari, Google Chrome, Calculator, Claude,
+ChatGPT and Antigravity IDE at known macOS application locations, checking their
+bundle identifiers. Installed/launch available is not a logged-in API connection.
+The panel cannot read app chats, contacts, browser tabs, IDE files or screen contents.
+
+App handoff tasks accept explicit commands such as Open Safari, Open Calculator,
+or Open Chrome https://example.com. They prepare a button; clicking it asks macOS
+to open that fixed application. Only Safari/Chrome accept user-entered HTTP/HTTPS
+URLs. Arbitrary app paths, shell arguments, custom protocols, file URLs and URLs
+with embedded credentials are rejected. No language-model text can execute these actions.
+
+Personal WhatsApp uses the official wa.me draft format. Enter a full international
+recipient number and exact message, inspect the preview, then open the prepared link.
+Opening the link shares those entered fields with WhatsApp. Verify the recipient
+and press Send inside WhatsApp yourself. AEG-RAG cannot look up contact names,
+send automatically or confirm message delivery. Changing draft fields clears the
+old link. Numbers/messages are not written to a contact store or persisted by this feature.
+
+GET /api/connections reports capabilities; POST /api/connections/launch opens a
+supported app; POST /api/connections/whatsapp/draft prepares a link without sending.
+These endpoints use the same loopback Host/Origin checks as the rest of the app.
+Full internal app control, account/API access and general code execution remain unavailable.
+Restart the server and reload before trying the new panel.
+
+### Citation audit and development evaluation
+
+Application answers use `concise_grounded_v3_citation_check`, which explicitly asks
+for source identifiers from the supporting block and preserves negation/conditions.
+The verifier's original verdicts and thresholds remain unchanged. A separate audit
+checks at most three flagged/uncited claims against at most three alternative
+retrieved passages per claim. It shows possible citation mismatches, missing citations
+or conflicting support without editing the answer or declaring it corrected.
+No alternative found means only that the bounded checks found none, not that the
+claim is false or absent from the whole document. Infrastructure failures are
+reported separately. Source cards use the generator's canonical source map.
+Saved artifacts retain the audit; PDF exports warn when citation inspection is
+needed. Editing an output clears its old verification and audit results.
+
+`evaluation/app_quality_v1.json` contains 12 source-checked cases and 16 required-fact
+rubrics across blockchain, English and grammar. Human review is still pending.
+The excerpts deliberately put supporting passages at different source positions.
+This is a development set, not held-out evidence of general model accuracy.
+
+Run `Evaluate Grounding.command` in Terminal for 48 trials (two models, two repeats,
+12 cases), using identical prompts/evidence and baseline/advanced/advanced/baseline
+blocks. Each block explicitly unloads the models then warms the selected one;
+warm-ups and load timings are retained. Avoid simultaneous chatbot requests.
+The runner evaluates fixed excerpts, not retrieval, and uses CPU NLI for diagnostics.
+It saves model metadata, dataset/prompt hashes, answers, errors, citation audits,
+and ungraded review fields under `.aeg_workspace/quality_evaluations/`.
+
+Inspect `review.md`, source quotes in `manifest.json`, and detailed `results.jsonl`.
+After a person reviews each answer, fill `human_review.json` with a reviewer name
+and pass/fail/not_applicable for factual completeness, citation matching, missing
+information handling, and unsupported additions. Run:
+
+```bash
+.venv/bin/python -m scripts.run_app_quality --summarize /absolute/path/to/run
+```
+
+Unreviewed entries remain pending and never count as correct. Complete generation,
+valid citation syntax and NLI entailment are not human accuracy grades. Restart the
+application to activate the new answer prompt and citation-audit interface.
+
+The completed 48-trial development run and known limitations are documented in
+`evaluation/latest_run_summary.md`. All factual/citation grades remain pending
+human review; the audit cannot detect claims missed by the extractor.

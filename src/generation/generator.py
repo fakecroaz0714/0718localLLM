@@ -7,10 +7,12 @@ and comprehensive latency/token accounting for academic document question answer
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import Enum
 import logging
 from pathlib import Path
+import re
 import time
-from typing import Any, Optional, Union
+from typing import Any, Final, Optional, Union
 
 import yaml
 
@@ -27,6 +29,272 @@ from src.generation.prompt_builder import (
 from src.retrieval.router import RoutedRetrievalResult
 
 logger = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# Explicit Generation Outcome Taxonomy & Classification Helpers
+# ---------------------------------------------------------------------------
+
+
+class GenerationOutcome(str, Enum):
+    """Mutually exclusive outcome classification for a generation attempt."""
+
+    SUCCESS = "success"
+    PARTIAL_FINAL = "partial_final"
+    REASONING_ONLY = "reasoning_only"
+    EMPTY_FINAL = "empty_final"
+    UNCERTAIN = "uncertain"
+    UNKNOWN = "unknown"
+    ERROR = "error"
+
+
+_REASONING_CUE_PATTERN: Final[re.Pattern[str]] = re.compile(
+    r"(?:"
+    r"\b(?:let me|let's)\s+(?:analyze|check|look|read|re-read|find|search|examine|review|see|"
+    r"figure\s+out|think|craft|write|formulate|double[- ]check|make\s+sure|verify|categorize)\b"
+    r"|\bi\s+(?:need\s+to|should|will|'ll)\s+(?:analyze|check|look|find|search|examine|review|see|"
+    r"craft|write|formulate|make\s+sure|be\s+careful|categorize|state)\b"
+    r"|\b(?:user\s+question:|the\s+rule\s+says:|"
+    r"looking\s+at\s+(?:the\s+)?(?:evidence|other\s+evidence)\b|in\s+evidence\s+s\d+|"
+    r"i\s+find:|i\s+don't\s+see|we\s+have\s+chunk)\b"
+    r")",
+    re.IGNORECASE,
+)
+
+_FINAL_SECTION_HEADER_PATTERN: Final[re.Pattern[str]] = re.compile(
+    r"(?:final\s+answer\s*:|so\s+my\s+final\s+answer\s+will\s+be\s*:|"
+    r"let\s+me\s+(?:write|provide|craft|formulate)\s+the(?:\s+final)?\s+answer\s*:|"
+    r"here\s+is\s+the(?:\s+final)?\s+answer\s*:|so\s+the\s+answer\s+is\s|"
+    r"\*\*final\s+answer\*\*\s*:?|\*\*answer\*\*\s*:?)",
+    re.IGNORECASE,
+)
+
+
+def _strip_inline_think_markup(
+    raw_text: str,
+    already_has_closing_think: bool,
+) -> tuple[str, bool, bool]:
+    """Defensively handle inline <think>...</think> or unclosed <think> tags in response text."""
+    text = raw_text.strip()
+    has_closing_think = already_has_closing_think or ("</think>" in text)
+    has_unclosed_think = False
+
+    if "</think>" in text:
+        text = text.rsplit("</think>", 1)[-1].strip()
+
+    if re.search(r"<think>", text, re.IGNORECASE):
+        has_unclosed_think = True
+        text = re.split(r"<think>", text, maxsplit=1, flags=re.IGNORECASE)[0].strip()
+
+    return text, has_closing_think, has_unclosed_think
+
+
+def _has_answer_like_prose(text: str) -> bool:
+    """Verify text contains coherent natural-language prose rather than bare markup/punctuation."""
+    without_markup = re.sub(r"\[S\d+(?:\s*,\s*S\d+)*\]", "", text, flags=re.IGNORECASE)
+    alpha_tokens = re.findall(r"[A-Za-z]{2,}", without_markup)
+    return len(alpha_tokens) >= 2
+
+
+@dataclass(frozen=True)
+class GenerationClassification:
+    """Intermediate structural classification of a completed LLM response."""
+
+    outcome: GenerationOutcome
+    visible_text: str
+    is_truncated: bool
+    is_classification_uncertain: bool
+    reason: str
+    nonfatal_warning: Optional[str] = None
+
+
+def classify_generation_output(
+    response_text: str,
+    done_reason: Optional[str],
+    has_think_tags: bool,
+    has_unclosed_think_tag: bool = False,
+    thinking_text: Optional[str] = None,
+    budget_tokens: Optional[int] = None,
+    done: bool = True,
+) -> GenerationClassification:
+    """Classify a backend LLM response without assuming missing </think> implies deliberation.
+
+    Args:
+        response_text: Text returned by the LLM client (may or may not have stripped tags).
+        done_reason: Backend termination signal (e.g. 'stop', 'length', or None).
+        has_think_tags: True if backend response contained a closing '</think>' marker.
+        has_unclosed_think_tag: True if backend response opened '<think>' without closing.
+        thinking_text: Optional reasoning trace from pre-'</think>' or server thinking field.
+        budget_tokens: Optional configured token cap for diagnostic warning formatting.
+        done: Backend completion flag.
+
+    Returns:
+        GenerationClassification capturing the outcome, cleaned visible text, and uncertainty.
+    """
+    is_truncated = done_reason == "length"
+    cleaned_text, closing_think, unclosed_in_text = _strip_inline_think_markup(
+        response_text or "",
+        already_has_closing_think=has_think_tags,
+    )
+    unclosed_think = bool(has_unclosed_think_tag or unclosed_in_text)
+
+    if done_reason == "error":
+        return GenerationClassification(
+            outcome=GenerationOutcome.ERROR,
+            visible_text=cleaned_text,
+            is_truncated=is_truncated,
+            is_classification_uncertain=False,
+            reason="Backend reported error termination status.",
+            nonfatal_warning=None,
+        )
+
+    # 1. Empty visible output cases (including unclosed <think> or server thinking-only responses)
+    if not cleaned_text:
+        if unclosed_think:
+            warning = (
+                f"Generation truncated: response reached maximum token budget ({budget_tokens} tokens) "
+                "during internal reasoning before closing </think> (done_reason='length')."
+                if is_truncated and budget_tokens
+                else "Generation emitted an unclosed <think> deliberation block without a final answer."
+            )
+            return GenerationClassification(
+                outcome=GenerationOutcome.REASONING_ONLY,
+                visible_text="",
+                is_truncated=is_truncated,
+                is_classification_uncertain=False,
+                reason="Unclosed <think> block left empty final output.",
+                nonfatal_warning=warning,
+            )
+
+        if thinking_text and not closing_think:
+            warning = (
+                f"Generation emitted reasoning tokens only (done_reason={done_reason!r}) "
+                "without final answer text."
+            )
+            return GenerationClassification(
+                outcome=GenerationOutcome.REASONING_ONLY,
+                visible_text="",
+                is_truncated=is_truncated,
+                is_classification_uncertain=False,
+                reason="Thinking stream populated without closing final answer output.",
+                nonfatal_warning=warning,
+            )
+
+        warning = (
+            f"Generation produced empty final output (done_reason={done_reason!r}, done={done})."
+        )
+        return GenerationClassification(
+            outcome=GenerationOutcome.EMPTY_FINAL,
+            visible_text="",
+            is_truncated=is_truncated,
+            is_classification_uncertain=False,
+            reason="Post-sanitization final response text is empty.",
+            nonfatal_warning=warning,
+        )
+
+    has_reasoning_cues = bool(_REASONING_CUE_PATTERN.search(cleaned_text))
+    has_final_hdr = bool(_FINAL_SECTION_HEADER_PATTERN.search(cleaned_text))
+    prose_like = _has_answer_like_prose(cleaned_text)
+
+    # 2. Token-limit truncated outputs (done_reason == "length")
+    if is_truncated:
+        budget_desc = f"{budget_tokens} tokens" if budget_tokens else "token budget"
+
+        if has_reasoning_cues and not has_final_hdr:
+            return GenerationClassification(
+                outcome=GenerationOutcome.REASONING_ONLY,
+                visible_text=cleaned_text,
+                is_truncated=True,
+                is_classification_uncertain=False,
+                reason=(
+                    f"Generation truncated ({budget_desc}) during internal reasoning "
+                    "without emitting a final answer section."
+                ),
+                nonfatal_warning=(
+                    f"Generation truncated: response reached maximum token budget ({budget_desc}) "
+                    "during internal reasoning before final answer was reached (done_reason='length')."
+                ),
+            )
+
+        if has_reasoning_cues and has_final_hdr:
+            return GenerationClassification(
+                outcome=GenerationOutcome.UNCERTAIN,
+                visible_text=cleaned_text,
+                is_truncated=True,
+                is_classification_uncertain=True,
+                reason=(
+                    "Truncated output without </think> mixes deliberation cues and answer-section "
+                    "headers; refusing to treat un-delimited draft text as a usable final answer."
+                ),
+                nonfatal_warning=(
+                    f"Generation output uncertain at token limit ({budget_desc}): "
+                    "deliberation and draft answer text could not be reliably separated (done_reason='length')."
+                ),
+            )
+
+        if not prose_like:
+            return GenerationClassification(
+                outcome=GenerationOutcome.UNCERTAIN,
+                visible_text=cleaned_text,
+                is_truncated=True,
+                is_classification_uncertain=True,
+                reason="Truncated output lacks coherent answer prose and clear deliberation markers.",
+                nonfatal_warning=(
+                    f"Generation output uncertain at token limit ({budget_desc}): "
+                    "incomplete fragment could not be verified as a partial final answer."
+                ),
+            )
+
+        # Direct answer prose or post-</think> answer cut off at token limit -> PARTIAL_FINAL
+        return GenerationClassification(
+            outcome=GenerationOutcome.PARTIAL_FINAL,
+            visible_text=cleaned_text,
+            is_truncated=True,
+            is_classification_uncertain=False,
+            reason=(
+                "Post-</think> partial final answer truncated at token limit."
+                if closing_think
+                else "Direct partial final answer without think tags truncated at token limit."
+            ),
+            nonfatal_warning=(
+                f"Generation truncated: response reached maximum token budget ({budget_desc}) "
+                "before natural completion (done_reason='length')."
+            ),
+        )
+
+    # 3. Non-truncated responses (done_reason != "length")
+    if has_reasoning_cues and not closing_think:
+        if has_final_hdr:
+            return GenerationClassification(
+                outcome=GenerationOutcome.UNCERTAIN,
+                visible_text=cleaned_text,
+                is_truncated=False,
+                is_classification_uncertain=True,
+                reason=(
+                    "Un-delimited response mixes internal deliberation phrases with answer headers; "
+                    "refusing to invent a usable final answer."
+                ),
+                nonfatal_warning=(
+                    "Generation output uncertain: unclosed deliberation prose mixed with answer headers."
+                ),
+            )
+        return GenerationClassification(
+            outcome=GenerationOutcome.REASONING_ONLY,
+            visible_text=cleaned_text,
+            is_truncated=False,
+            is_classification_uncertain=False,
+            reason="Response contained internal reasoning cues without a final answer.",
+            nonfatal_warning="Generation emitted internal reasoning without a final answer.",
+        )
+
+    return GenerationClassification(
+        outcome=GenerationOutcome.SUCCESS,
+        visible_text=cleaned_text,
+        is_truncated=False,
+        is_classification_uncertain=False,
+        reason="Completed usable final output.",
+        nonfatal_warning=None,
+    )
 
 
 @dataclass(frozen=True)
@@ -46,7 +314,14 @@ class GroundedGenerationResult:
         completion_tokens: Number of completion tokens generated by the LLM.
         model_name: Name of the LLM model used.
         has_insufficient_evidence: True if model signaled evidence was insufficient.
-        warning_or_error: Recorded warning or error message, if any occurred.
+        done_reason: Backend completion termination signal (e.g. 'stop' or 'length').
+        is_truncated: True if backend terminated due to token budget ('length').
+        warning_or_error: Compatibility summary string mirroring fatal_error or nonfatal_warning.
+        outcome: Typed mutually exclusive GenerationOutcome classification.
+        fatal_error: Fatal backend/timeout/runtime error message, kept separate from warnings.
+        nonfatal_warning: Nonfatal warning message (e.g. truncation or empty/uncertain output).
+        outcome_reason: Human-readable rationale for the assigned GenerationOutcome.
+        is_classification_uncertain: True if output boundary between reasoning and answer was ambiguous.
     """
 
     query: str
@@ -66,6 +341,24 @@ class GroundedGenerationResult:
     done_reason: Optional[str] = None
     is_truncated: bool = False
     warning_or_error: Optional[str] = None
+    outcome: GenerationOutcome = GenerationOutcome.SUCCESS
+    fatal_error: Optional[str] = None
+    nonfatal_warning: Optional[str] = None
+    outcome_reason: Optional[str] = None
+    is_classification_uncertain: bool = False
+
+    @property
+    def is_fatal_error(self) -> bool:
+        """Return True if generation failed due to a fatal timeout/backend/unexpected error."""
+        return self.fatal_error is not None or self.outcome == GenerationOutcome.ERROR
+
+    @property
+    def is_verifiable_answer(self) -> bool:
+        """Return True when the output contains an eligible complete or partial final answer."""
+        return not self.is_fatal_error and self.outcome in {
+            GenerationOutcome.SUCCESS,
+            GenerationOutcome.PARTIAL_FINAL,
+        }
 
     def to_dict(self) -> dict[str, Any]:
         """Convert grounded generation result to dictionary."""
@@ -87,6 +380,11 @@ class GroundedGenerationResult:
             "done_reason": self.done_reason,
             "is_truncated": self.is_truncated,
             "warning_or_error": self.warning_or_error,
+            "outcome": self.outcome.value,
+            "fatal_error": self.fatal_error,
+            "nonfatal_warning": self.nonfatal_warning,
+            "outcome_reason": self.outcome_reason,
+            "is_classification_uncertain": self.is_classification_uncertain,
         }
 
 
@@ -201,6 +499,8 @@ class GroundedGenerator:
             retrieved_chunks=chunks,
         )
 
+        fatal_error: Optional[str] = None
+        nonfatal_warning: Optional[str] = None
         warning_or_error: Optional[str] = None
         answer_text: str = ""
         prompt_tokens: Optional[int] = None
@@ -210,8 +510,12 @@ class GroundedGenerator:
         prompt_eval_duration_ms: float = 0.0
         done_reason: Optional[str] = None
         is_truncated: bool = False
+        outcome: GenerationOutcome = GenerationOutcome.SUCCESS
+        outcome_reason: Optional[str] = None
+        is_classification_uncertain: bool = False
 
         server_total_duration_ms: float = 0.0
+        classified_visible_text: str = ""
 
         try:
             llm_resp: OllamaGenerationResponse = self.llm_client.generate(
@@ -220,7 +524,6 @@ class GroundedGenerator:
                 temperature=temperature,
                 max_tokens=max_tokens,
             )
-            answer_text = llm_resp.response_text.strip()
             prompt_tokens = llm_resp.prompt_tokens
             completion_tokens = llm_resp.completion_tokens
             gen_duration_ms = (
@@ -230,41 +533,84 @@ class GroundedGenerator:
             prompt_eval_duration_ms = llm_resp.prompt_eval_duration_ms
             server_total_duration_ms = llm_resp.total_duration_ms
             done_reason = llm_resp.done_reason
-            is_truncated = done_reason == "length"
 
-            if is_truncated:
-                budget = max_tokens or self.llm_client.max_tokens
-                if not llm_resp.has_think_tags:
-                    warning_or_error = (
-                        f"Generation truncated: response reached maximum token budget ({budget} tokens) "
-                        f"during internal reasoning before final answer was reached (done_reason='length')."
-                    )
-                    answer_text = (
+            budget = max_tokens or getattr(self.llm_client, "max_tokens", None)
+            classification = classify_generation_output(
+                response_text=llm_resp.response_text,
+                done_reason=done_reason,
+                has_think_tags=llm_resp.has_think_tags,
+                has_unclosed_think_tag=getattr(llm_resp, "has_unclosed_think_tag", False),
+                thinking_text=getattr(llm_resp, "thinking_text", None),
+                budget_tokens=budget,
+                done=llm_resp.done,
+            )
+
+            outcome = classification.outcome
+            is_truncated = classification.is_truncated
+            outcome_reason = classification.reason
+            is_classification_uncertain = classification.is_classification_uncertain
+            classified_visible_text = classification.visible_text
+
+            if outcome == GenerationOutcome.ERROR:
+                fatal_error = classification.reason
+                warning_or_error = fatal_error
+                answer_text = (
+                    f"Error generating answer: {fatal_error}"
+                    if not classified_visible_text
+                    else classified_visible_text
+                )
+                logger.error(fatal_error)
+            else:
+                nonfatal_warning = classification.nonfatal_warning
+                warning_or_error = nonfatal_warning
+
+                if outcome == GenerationOutcome.REASONING_ONLY:
+                    prefix = (
                         "[Truncated Deliberation: Response reached token budget during reasoning "
-                        "before final answer was generated]\n\n" + answer_text
+                        "before final answer was generated]\n\n"
+                        if is_truncated
+                        else "[Deliberation Only: Response contained internal reasoning without a final answer]\n\n"
                     )
+                    raw_body = classified_visible_text or (getattr(llm_resp, "thinking_text", None) or "")
+                    answer_text = prefix + raw_body if raw_body else prefix.strip()
+                elif outcome == GenerationOutcome.UNCERTAIN:
+                    answer_text = (
+                        "[Uncertain Output: Unable to reliably separate internal reasoning "
+                        "from usable final answer]\n\n" + classified_visible_text
+                    )
+                elif outcome == GenerationOutcome.PARTIAL_FINAL:
+                    answer_text = f"[Truncated Answer: Response cut off at token limit]\n\n{classified_visible_text}"
+                elif outcome == GenerationOutcome.EMPTY_FINAL:
+                    answer_text = ""
                 else:
-                    warning_or_error = (
-                        f"Generation truncated: response reached maximum token budget ({budget} tokens) "
-                        f"before natural completion (done_reason='length')."
-                    )
-                    answer_text = f"[Truncated Answer: Response cut off at token limit]\n\n{answer_text}"
-                logger.warning(warning_or_error)
+                    answer_text = classified_visible_text
+
+                if nonfatal_warning:
+                    logger.warning(nonfatal_warning)
 
         except OllamaClientError as exc:
-            warning_or_error = f"Generation error: {exc}"
-            logger.error(warning_or_error)
+            outcome = GenerationOutcome.ERROR
+            fatal_error = f"Generation error: {exc}"
+            warning_or_error = fatal_error
+            outcome_reason = fatal_error
+            logger.error(fatal_error)
             answer_text = f"Error generating answer: {exc}"
 
         except Exception as exc:
-            warning_or_error = f"Unexpected generation failure: {exc}"
-            logger.error(warning_or_error)
+            outcome = GenerationOutcome.ERROR
+            fatal_error = f"Unexpected generation failure: {exc}"
+            warning_or_error = fatal_error
+            outcome_reason = fatal_error
+            logger.error(fatal_error)
             answer_text = f"An unexpected error occurred during generation: {exc}"
 
         total_pipe_ms = (time.perf_counter() - t_pipe_start) * 1000.0 + retrieval_latency_ms
 
         refusal_phrase = self.prompt_builder.refusal_phrase.lower()
-        has_insufficient = refusal_phrase in answer_text.lower()
+        has_insufficient = (
+            outcome in {GenerationOutcome.SUCCESS, GenerationOutcome.PARTIAL_FINAL}
+            and refusal_phrase in classified_visible_text.lower()
+        )
 
         return GroundedGenerationResult(
             query=stripped_query,
@@ -284,4 +630,9 @@ class GroundedGenerator:
             done_reason=done_reason,
             is_truncated=is_truncated,
             warning_or_error=warning_or_error,
+            outcome=outcome,
+            fatal_error=fatal_error,
+            nonfatal_warning=nonfatal_warning,
+            outcome_reason=outcome_reason,
+            is_classification_uncertain=is_classification_uncertain,
         )

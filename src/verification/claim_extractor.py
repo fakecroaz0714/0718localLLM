@@ -13,7 +13,7 @@ import logging
 import re
 from typing import Any, Final, Optional, Union
 
-from src.generation.generator import GroundedGenerationResult
+from src.generation.generator import GenerationOutcome, GroundedGenerationResult
 
 logger = logging.getLogger(__name__)
 
@@ -135,6 +135,7 @@ VERB_INDICATORS: Final[set[str]] = {
     "do", "does", "did",
     "can", "could", "may", "might", "must", "shall", "should", "will", "would",
     "provides", "provide", "provided", "providing",
+    "changes", "change", "changed", "changing",
     "performs", "perform", "performed", "performing",
     "computes", "compute", "computed", "computing",
     "calculates", "calculate", "calculated", "calculating",
@@ -146,6 +147,46 @@ VERB_INDICATORS: Final[set[str]] = {
     "allows", "allow", "allowed", "allowing",
     "enables", "enable", "enabled", "enabling",
     "contains", "contain", "contained", "containing",
+    "includes", "include", "included", "including",
+    "comprises", "comprise", "comprised", "comprising",
+    "defines", "define", "defined", "defining",
+    "describes", "describe", "described", "describing",
+    "ensures", "ensure", "ensured", "ensuring",
+    "demonstrates", "demonstrate", "demonstrated", "demonstrating",
+    "indicates", "indicate", "indicated", "indicating",
+    "involves", "involve", "involved", "involving",
+    "represents", "represent", "represented", "representing",
+    "determines", "determine", "determined", "determining",
+    "establishes", "establish", "established", "establishing",
+    "facilitates", "facilitate", "facilitated", "facilitating",
+    "identifies", "identify", "identified", "identifying",
+    "specifies", "specify", "specified", "specifying",
+    "clarifies", "clarify", "clarified", "clarifying",
+    "satisfies", "satisfy", "satisfied", "satisfying",
+    "occurs", "occur", "occurred", "occurring",
+    "depends", "depend", "depended", "depending",
+    "prevents", "prevent", "prevented", "preventing",
+    "enhances", "enhance", "enhanced", "enhancing",
+    "combines", "combine", "combined", "combining",
+    "converts", "convert", "converted", "converting",
+    "refers", "refer", "referred", "referring",
+    "possesses", "possess", "possessed", "possessing",
+    "exhibits", "exhibit", "exhibited", "exhibiting",
+    "enforces", "enforce", "enforced", "enforcing",
+    "preserves", "preserve", "preserved", "preserving",
+    "maintains", "maintain", "maintained", "maintaining",
+    "lacks", "lack", "lacked", "lacking",
+    "corresponds", "correspond", "corresponded", "corresponding",
+    "differs", "differ", "differed", "differing",
+    "derives", "derive", "derived", "deriving",
+    "encodes", "encode", "encoded", "encoding",
+    "decodes", "decode", "decoded", "decoding",
+    "compresses", "compress", "compressed", "compressing",
+    "partitions", "partition", "partitioned", "partitioning",
+    "emits", "emit", "emitted", "emitting",
+    "protects", "protect", "protected", "protecting",
+    "mitigates", "mitigate", "mitigated", "mitigating",
+    "avoids", "avoid", "avoided", "avoiding",
     "introduces", "introduce", "introduced", "introducing",
     "benefits", "benefit", "benefited", "benefiting",
     "operates", "operate", "operated", "operating",
@@ -346,6 +387,17 @@ class ClaimExtractor:
             TypeError: If target is not str or GroundedGenerationResult.
         """
         if isinstance(target, GroundedGenerationResult):
+            # Enforce outcome eligibility contract: fatal errors, empty outputs,
+            # reasoning-only deliberation, and uncertain classifications never yield claims.
+            outcome = getattr(target, "outcome", GenerationOutcome.SUCCESS)
+            is_fatal = bool(getattr(target, "is_fatal_error", False))
+            if is_fatal or outcome not in {GenerationOutcome.SUCCESS, GenerationOutcome.PARTIAL_FINAL}:
+                logger.warning(
+                    "Generation outcome '%s' is not eligible for claim extraction; returning empty claims.",
+                    getattr(outcome, "value", outcome),
+                )
+                return "", False
+
             # If the result was truncated during deliberation before producing an answer,
             # never treat unclosed scratchpad debate as a complete answer.
             if target.is_truncated and target.answer.strip().startswith("[Truncated Deliberation:"):
@@ -366,8 +418,8 @@ class ClaimExtractor:
 
         if isinstance(target, str):
             stripped = target.strip()
-            if stripped.startswith("[Truncated Deliberation:"):
-                logger.warning("Input is truncated deliberation; returning empty claims.")
+            if stripped.startswith(("[Truncated Deliberation:", "[Deliberation Only:", "[Uncertain Output:")):
+                logger.warning("Input wrapper marks non-verifiable output; returning empty claims.")
                 return "", False
 
             # If string starts with <think> and has no closing </think>, it is unclosed deliberation
@@ -607,13 +659,26 @@ class ClaimExtractor:
                 return True
             if clean_tok.endswith("es") and clean_tok[:-2] in VERB_INDICATORS:
                 return True
+            if clean_tok.endswith("ies") and len(clean_tok) > 4 and (clean_tok[:-3] + "y") in VERB_INDICATORS:
+                return True
         return False
+
+    def _is_predicate_at(self, tokens: list[str], index: int) -> bool:
+        """Avoid treating determiner-led 'a change' noun phrases as predicates."""
+        token = tokens[index].lower().strip(".,;:?!'\"")
+        if token in {"change", "changes"} and not index:
+            return False
+        if token in {"change", "changes"} and index:
+            previous = tokens[index - 1].lower().strip(".,;:?!'\"")
+            if previous in {"a", "an", "the", "this", "that", "these", "those", "no", "any", "some", "many", "several"}:
+                return False
+        return self._is_verb_token(tokens[index])
 
     def _has_verb(self, text: str) -> bool:
         """Check whether text likely contains an active verb predicate."""
         tokens = text.split()
-        for token in tokens:
-            if self._is_verb_token(token):
+        for idx, token in enumerate(tokens):
+            if self._is_predicate_at(tokens, idx):
                 return True
         return False
 
@@ -622,8 +687,8 @@ class ClaimExtractor:
         clean = CITATION_PATTERN.sub("", text).strip()
         tokens = clean.split()
         candidate_words: list[str] = []
-        for token in tokens[:5]:
-            if self._is_verb_token(token):
+        for idx, token in enumerate(tokens[:5]):
+            if self._is_predicate_at(tokens, idx):
                 break
             candidate_words.append(token)
         if candidate_words:
@@ -636,7 +701,7 @@ class ClaimExtractor:
         clean = CITATION_PATTERN.sub("", text).strip()
         tokens = clean.split()
         for idx, token in enumerate(tokens):
-            if self._is_verb_token(token):
+            if self._is_predicate_at(tokens, idx):
                 if idx == 0:
                     return False
                 pre_tokens = [t.lower().strip(".,;:'\"") for t in tokens[:idx]]
@@ -703,3 +768,19 @@ class ClaimExtractor:
 
         # Check for presence of an action or state predicate
         return self._has_verb(stripped)
+
+    def classify_exclusion_reason(self, claim: AtomicClaim) -> Optional[str]:
+        """Return a structured reason when a candidate claim is non-verifiable, else None."""
+        if claim.is_verifiable:
+            return None
+        stripped = claim.text.strip()
+        if claim.extraction_method == "meta_sentence" or self._is_meta_discourse(stripped):
+            return "meta_discourse_or_abstention"
+        if "does not contain sufficient information" in stripped.lower():
+            return "meta_discourse_or_abstention"
+        if stripped.endswith("?"):
+            return "interrogative_question"
+        tokens = [w for w in stripped.split() if len(w) > 1]
+        if len(tokens) < self.min_words:
+            return "insufficient_tokens"
+        return "missing_verbal_predicate_or_fragment"

@@ -7,6 +7,8 @@ and preserves complete document and chunk provenance without hallucinating corpu
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import logging
 import math
 import re
@@ -96,6 +98,7 @@ class EvidenceAligner:
         tokenizer: Optional[Any] = None,
         enable_localization: bool = True,
         enable_multi_entry_bundling: bool = True,
+        prefer_self_contained_qa: bool = False,
     ) -> None:
         """Initialize the EvidenceAligner with configuration.
 
@@ -107,6 +110,7 @@ class EvidenceAligner:
             tokenizer: Optional injected tokenizer (used for testing without downloading weights).
             enable_localization: Whether to localize multi-sentence evidence chunks to relevant sentence windows.
             enable_multi_entry_bundling: Whether to combine complementary Q&A entries across chunks.
+            prefer_self_contained_qa: Opt-in guarded literal Q&A answer localization.
 
         Raises:
             ValueError: If parameters are invalid.
@@ -128,6 +132,7 @@ class EvidenceAligner:
         self._custom_max_seq = max_sequence_length
         self.enable_localization = bool(enable_localization)
         self.enable_multi_entry_bundling = bool(enable_multi_entry_bundling)
+        self.prefer_self_contained_qa = bool(prefer_self_contained_qa)
 
         self._tokenizer: Optional[Any] = tokenizer
         self._tokenizer_status = "initialized" if tokenizer is not None else "unattempted"
@@ -243,6 +248,90 @@ class EvidenceAligner:
 
         return entries
 
+    def _exact_qa_answer(
+        self, candidate: EvidenceCandidate, claim_text: str, sentences: list[str]
+    ) -> Optional[EvidenceCandidate]:
+        """Narrow literal Q&A answers without discarding relevant qualifications.
+
+        NLI still decides the verdict. The original full chunk is retained when
+        the matching entry is qualified, a correction refers back to it, or a
+        related entry contains negation/conditions.
+        """
+
+        def normalize(value):
+            return re.sub(r"\s+", " ", value).strip().rstrip(".!?").casefold()
+
+        target = normalize(claim_text)
+        risky = re.compile(
+            r"\b(?:not|no|never|false|incorrect|wrong|untrue|myth|disproved|rejected|"
+            r"disputed|alleged|claimed|claims|believe|hypothetical|suppose|assume|"
+            r"however|but|except|only|unless|if|provided|limited|without|"
+            r"unreliable|misleading|outdated|formerly|previously|until)\b",
+            re.IGNORECASE,
+        )
+        correction = re.compile(
+            r"\b(?:false|incorrect|wrong|untrue|myth|disproved|rejected|disputed)\b|"
+            r"\b(?:preceding|previous|earlier)\s+(?:answer|definition|statement|claim)\b",
+            re.IGNORECASE,
+        )
+        coreference = re.compile(r"^(?:it|its|they|their|this|these|those|such|he|she)\b", re.IGNORECASE)
+        entries = self._segment_qa_entries(sentences)
+        claim_tokens = self._stem_tokens(self._extract_claim_tokens(claim_text)[0])
+
+        def protected(context):
+            metadata = dict(candidate.metadata)
+            metadata.update(
+                is_localized=False,
+                localization_method="context_guard_full_chunk",
+                context_guard="negation_reporting_or_qualification",
+                context_guard_terms=sorted(set(risky.findall(context))),
+                original_chunk_text=candidate.text,
+                original_chunk_id=candidate.chunk_id,
+            )
+            return replace(candidate, metadata=metadata)
+
+        for entry in entries:
+            if entry["label"] == "preamble":
+                continue
+            for idx in entry["indices"]:
+                sentence = re.sub(r"^(?:answer|ans)\s*:\s*", "", sentences[idx], flags=re.IGNORECASE)
+                if normalize(sentence) != target or coreference.search(sentence):
+                    continue
+                context = " ".join(sentences[i] for i in entry["indices"])
+                if risky.search(context):
+                    return protected(context)
+                if correction.search(candidate.text):
+                    return protected(candidate.text)
+                for other in entries:
+                    if other is entry:
+                        continue
+                    other_text = " ".join(sentences[i] for i in other["indices"])
+                    other_tokens = self._stem_tokens(self._extract_claim_tokens(other_text)[0])
+                    if risky.search(other_text) and len(claim_tokens.intersection(other_tokens)) >= 2:
+                        return protected(other_text)
+                count, verified = self._count_pair_tokens(sentence, claim_text)
+                if count > self._get_max_sequence_length():
+                    continue
+                metadata = dict(candidate.metadata)
+                metadata.update(
+                    is_localized=True,
+                    localization_method="self_contained_qa_sentence",
+                    original_chunk_id=candidate.chunk_id,
+                    original_chunk_text=candidate.text,
+                    qa_entry=entry["label"],
+                    localized_start_sentence=idx,
+                    localized_end_sentence=idx,
+                    context_guard="unqualified_answer_with_related_context_checked",
+                )
+                return replace(
+                    candidate,
+                    text=sentence,
+                    token_count=count if verified else None,
+                    is_token_verified=verified,
+                    metadata=metadata,
+                )
+        return None
+
     def localize_candidate(
         self,
         candidate: EvidenceCandidate,
@@ -266,6 +355,10 @@ class EvidenceAligner:
 
         sentences = self.split_sentences(candidate.text)
         total_sentences = len(sentences)
+        if self.prefer_self_contained_qa:
+            exact = self._exact_qa_answer(candidate, claim_text, sentences)
+            if exact is not None:
+                return exact
 
         if total_sentences <= 1:
             # Single-sentence chunk: no localization needed

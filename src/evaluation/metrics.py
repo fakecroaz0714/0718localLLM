@@ -31,13 +31,127 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 import math
 import re
-from typing import Any, Optional
+from typing import Any, Final, Optional, Union
 
 import numpy as np
 
+from src.generation.generator import GenerationOutcome
 from src.generation.prompt_builder import SourceReference
 from src.verification.evidence_aligner import NEGATION_WORDS, STOPWORDS
 from src.verification.models import ClaimVerificationVerdict
+
+TEXT_SCORING_ELIGIBLE_OUTCOMES: Final[frozenset[GenerationOutcome]] = frozenset(
+    {GenerationOutcome.SUCCESS, GenerationOutcome.PARTIAL_FINAL}
+)
+
+VALID_LEGACY_COMPATIBILITY_MODES: Final[frozenset[str]] = frozenset(
+    {"strict", "allow_untyped_prose"}
+)
+
+_OUTCOME_WRAPPER_RE: Final[re.Pattern[str]] = re.compile(
+    r"^\[(?:Truncated Deliberation|Truncated Answer|Deliberation Only|Uncertain Output)[^\]]*\]\s*",
+    re.IGNORECASE,
+)
+
+_LEGACY_FAILURE_PREFIXES: Final[tuple[str, ...]] = (
+    "error generating answer:",
+    "an unexpected error occurred during generation:",
+)
+
+
+def strip_generation_wrapper_banner(generated_answer: str) -> str:
+    """Remove synthetic AEG-RAG wrapper banner before scoring visible answer text."""
+    raw_stripped = (generated_answer or "").strip()
+    return _OUTCOME_WRAPPER_RE.sub("", raw_stripped, count=1).strip()
+
+
+def resolve_generation_outcome(
+    generated_answer: str,
+    generation_outcome: Optional[Union[GenerationOutcome, str]] = None,
+    *,
+    legacy_compatibility_mode: str = "strict",
+) -> tuple[GenerationOutcome, str, bool]:
+    """Resolve generation outcome and evaluation eligibility under an explicit contract.
+
+    Compatibility Contract:
+    1. Explicit `generation_outcome` (`success`, `partial_final`, `reasoning_only`, `empty_final`,
+       `uncertain`, `error`) is authoritative, EXCEPT empty/whitespace visible text never qualifies
+       as a usable or partial answer (`SUCCESS`/`PARTIAL_FINAL` on blank text downgrades to `EMPTY_FINAL`).
+    2. When `generation_outcome` is missing (`None`) or `GenerationOutcome.UNKNOWN`:
+       - Empty/whitespace text (or text empty after stripping `<think>` blocks) -> `EMPTY_FINAL` (`ineligible`).
+       - Unclosed `<think>` without `</think>` -> `REASONING_ONLY` (`ineligible`).
+       - Exact recognized `GroundedGenerator` failure prefixes (`Error generating answer:` or
+         `An unexpected error occurred during generation:`) -> `ERROR` (`ineligible`). Arbitrary prose
+         merely containing words like `"error"`, `"timeout"`, or `"reasoning"` is NEVER classified as failure.
+       - Recognized AEG-RAG wrapper banners -> `[Truncated Deliberation:` / `[Deliberation Only:` ->
+         `REASONING_ONLY` (`ineligible`), `[Uncertain Output:` -> `UNCERTAIN` (`ineligible`),
+         `[Truncated Answer:` -> `PARTIAL_FINAL` (`eligible` under partial-final policy).
+       - Otherwise (ordinary untyped prose whose outcome metadata is absent):
+         * In default `"strict"` mode: resolves to `GenerationOutcome.UNKNOWN` with
+           `eligibility_status="unknown_eligibility"` (`is_eligible=False`).
+         * In opt-in `"allow_untyped_prose"` mode: keeps `generation_outcome=GenerationOutcome.UNKNOWN`
+           (never relabeling untyped legacy text as verified `"success"`), sets
+           `eligibility_status="legacy_compat_eligible"` (`is_eligible=True`).
+
+    Args:
+        generated_answer: Raw or wrapped generated answer text.
+        generation_outcome: Explicit GenerationOutcome / string, or None when absent.
+        legacy_compatibility_mode: `'strict'` (default) or `'allow_untyped_prose'`.
+
+    Returns:
+        Tuple of `(resolved_outcome, eligibility_status, is_eligible)`.
+    """
+    if legacy_compatibility_mode not in VALID_LEGACY_COMPATIBILITY_MODES:
+        raise ValueError(
+            f"Unsupported legacy_compatibility_mode {legacy_compatibility_mode!r}. "
+            f"Valid options: {sorted(VALID_LEGACY_COMPATIBILITY_MODES)}"
+        )
+
+    raw_stripped = (generated_answer or "").strip()
+    visible_text = strip_generation_wrapper_banner(raw_stripped)
+
+    if generation_outcome is not None:
+        explicit = (
+            generation_outcome
+            if isinstance(generation_outcome, GenerationOutcome)
+            else GenerationOutcome(str(generation_outcome))
+        )
+        if explicit != GenerationOutcome.UNKNOWN:
+            if explicit in TEXT_SCORING_ELIGIBLE_OUTCOMES and not visible_text:
+                return GenerationOutcome.EMPTY_FINAL, "ineligible", False
+            if explicit in TEXT_SCORING_ELIGIBLE_OUTCOMES:
+                return explicit, "eligible", True
+            return explicit, "ineligible", False
+
+    # Missing or explicitly UNKNOWN outcome metadata: inspect deterministic empty/wrapper/sentinel signals
+    lowered_raw = raw_stripped.lower()
+    if "<think>" in lowered_raw and "</think>" not in lowered_raw:
+        return GenerationOutcome.REASONING_ONLY, "ineligible", False
+
+    if "</think>" in lowered_raw:
+        post_think = re.split(r"</think>", raw_stripped, flags=re.IGNORECASE)[-1].strip()
+        if not post_think:
+            return GenerationOutcome.EMPTY_FINAL, "ineligible", False
+
+    if not visible_text:
+        return GenerationOutcome.EMPTY_FINAL, "ineligible", False
+
+    if lowered_raw.startswith(_LEGACY_FAILURE_PREFIXES):
+        return GenerationOutcome.ERROR, "ineligible", False
+
+    if raw_stripped.startswith(("[Truncated Deliberation:", "[Deliberation Only:")):
+        return GenerationOutcome.REASONING_ONLY, "ineligible", False
+
+    if raw_stripped.startswith("[Uncertain Output:"):
+        return GenerationOutcome.UNCERTAIN, "ineligible", False
+
+    if raw_stripped.startswith("[Truncated Answer:"):
+        return GenerationOutcome.PARTIAL_FINAL, "eligible", True
+
+    if legacy_compatibility_mode == "allow_untyped_prose":
+        return GenerationOutcome.UNKNOWN, "legacy_compat_eligible", True
+
+    return GenerationOutcome.UNKNOWN, "unknown_eligibility", False
 
 
 # -----------------------------------------------------------------------------
@@ -85,6 +199,10 @@ class GenerationMetrics:
     total_citations_count: int = 0
     target_chunks_cited_count: int = 0
     target_chunks_count: int = 0
+    generation_outcome: str = GenerationOutcome.SUCCESS.value
+    is_generation_eligible: bool = True
+    excluded_from_text_scoring: bool = False
+    eligibility_status: str = "eligible"
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize generation metrics to dictionary."""
@@ -114,6 +232,9 @@ class VerificationMetrics:
     contradicted_claim_rate_on_answerable_queries: Optional[float] = None  # contradicted claims on answerable questions
     conflicting_evidence_evaluated: bool = False  # Ground truth contains zero genuine conflict questions
     verdict_counts: dict[str, int] = field(default_factory=dict)
+    extracted_claims_count: int = 0
+    verifiable_claims_count: int = 0
+    excluded_claims_count: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize verification metrics to dictionary."""
@@ -142,9 +263,28 @@ class ResourceMetrics:
     claim_extraction_latency_ms: Optional[float] = None
     evidence_alignment_latency_ms: Optional[float] = None
     nli_inference_latency_ms: Optional[float] = None
+    done_reason: Optional[str] = None
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize resource metrics to dictionary."""
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class RoutingDiagnostics:
+    """Per-question routing decision, reranking execution, and residency diagnostics."""
+
+    initially_nominated_strategy: Optional[str] = None
+    executed_strategy: Optional[str] = None
+    reranking_requested: bool = False
+    reranking_executed: bool = False
+    skip_or_downgrade_reason: Optional[str] = None
+    skipped_due_to_cold_start: bool = False
+    reranker_resident_at_decision: Optional[bool] = None
+    nli_resident_at_decision: Optional[bool] = None
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize routing and residency diagnostics to dictionary."""
         return asdict(self)
 
 
@@ -161,9 +301,12 @@ class QuestionEvaluationResult:
     generation_metrics: GenerationMetrics
     verification_metrics: VerificationMetrics
     resource_metrics: ResourceMetrics
+    routing_diagnostics: RoutingDiagnostics = field(default_factory=RoutingDiagnostics)
     status: str = "success"  # "success", "failed", "skipped", "error"
     error_message: Optional[str] = None
     generated_answer: str = ""
+    generation_outcome: str = GenerationOutcome.SUCCESS.value
+    generation_warning: Optional[str] = None
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize evaluation result to dictionary."""
@@ -175,7 +318,10 @@ class QuestionEvaluationResult:
             "expected_answerability": self.expected_answerability,
             "status": self.status,
             "error_message": self.error_message,
+            "generation_outcome": self.generation_outcome,
+            "generation_warning": self.generation_warning,
             "generated_answer": self.generated_answer,
+            "routing": self.routing_diagnostics.to_dict(),
             "retrieval": self.retrieval_metrics.to_dict(),
             "generation": self.generation_metrics.to_dict(),
             "verification": self.verification_metrics.to_dict(),
@@ -283,12 +429,30 @@ def compute_generation_metrics(
     supporting_chunk_ids: list[str],
     supporting_pages: list[int],
     has_insufficient_evidence: bool = False,
+    generation_outcome: Optional[Union[GenerationOutcome, str]] = None,
+    legacy_compatibility_mode: str = "strict",
 ) -> GenerationMetrics:
     """Calculate lexical fact coverage, answerability handling, abstention, and citation metrics.
 
-    Note on Negation: Checks if reference fact polarity conflicts with the generated answer
-    clause (e.g. affirmative fact matched against negated answer predicate) to prevent
-    spurious lexical overlap credit.
+    Eligibility & Compatibility Contract:
+    - Production evaluation should pass explicit `generation_outcome` (`GenerationOutcome.SUCCESS`,
+      `PARTIAL_FINAL`, `REASONING_ONLY`, `EMPTY_FINAL`, `UNCERTAIN`, `ERROR`). Empty/whitespace text
+      never qualifies as usable even if paired with an otherwise eligible outcome.
+    - When `generation_outcome` is omitted (`None`) or `UNKNOWN`, empty text resolves to `EMPTY_FINAL`
+      (`ineligible`), recognized legacy error prefixes (`Error generating answer:`,
+      `An unexpected error occurred during generation:`) resolve to `ERROR` (`ineligible`), and
+      recognized reasoning/uncertain wrappers remain ineligible. Ordinary prose discussing words like
+      "error", "timeout", or "reasoning" is NOT misclassified as a failure.
+    - Under default `legacy_compatibility_mode='strict'`, untyped ordinary prose with missing outcome
+      metadata resolves to `GenerationOutcome.UNKNOWN` (`eligibility_status='unknown_eligibility'`,
+      `is_generation_eligible=False`) and receives no answerability, abstention, fact, or citation credit.
+    - Under explicit `legacy_compatibility_mode='allow_untyped_prose'`, untyped non-empty legacy prose
+      may undergo text/citation/answerability scoring with `eligibility_status='legacy_compat_eligible'`,
+      while preserving `generation_outcome='unknown'` so old records are never relabeled as `success`.
+    - Partial final answers (`partial_final`, truncated via `done_reason='length'` after producing
+      non-deliberation answer text) remain distinguishable via `generation_outcome='partial_final'` and
+      `ResourceMetrics.is_truncated=True`: wrapper banners are stripped before visible-text scoring,
+      and complete-only conditional summary metrics exclude them.
 
     Args:
         generated_answer: Answer text generated by LLM.
@@ -298,14 +462,51 @@ def compute_generation_metrics(
         supporting_chunk_ids: Target chunk IDs.
         supporting_pages: Target pages.
         has_insufficient_evidence: Flag from generator indicating evidence refusal.
+        generation_outcome: Optional explicit GenerationOutcome or string value.
+        legacy_compatibility_mode: `'strict'` (default) or `'allow_untyped_prose'`.
 
     Returns:
         GenerationMetrics object.
     """
-    answer_text = generated_answer.strip()
+    outcome, eligibility_status, is_eligible = resolve_generation_outcome(
+        generated_answer,
+        generation_outcome,
+        legacy_compatibility_mode=legacy_compatibility_mode,
+    )
+    answer_text = strip_generation_wrapper_banner(generated_answer)
     lower_answer = answer_text.lower()
 
-    # Detect abstention / refusal signals
+    unanswerable = expected_answerability in {
+        "unsupported_by_document",
+        "temporal_unanswerable",
+        "out_of_scope_unanswerable",
+    }
+
+    if not is_eligible:
+        return GenerationMetrics(
+            lexical_required_fact_coverage=None,
+            lexical_required_fact_coverage_binary=None,
+            facts_covered_count=0,
+            total_facts_count=0,
+            answerability_handling_correct=False,
+            is_abstention=False,
+            is_correct_abstention=False if unanswerable else None,
+            is_unsupported_answer=False if unanswerable else None,
+            has_negation_inversion=False,
+            question_level_citation_grounding_precision=None,
+            question_level_citation_grounding_recall=None,
+            generated_citations=[],
+            valid_citations_count=0,
+            total_citations_count=0,
+            target_chunks_cited_count=0,
+            target_chunks_count=0,
+            generation_outcome=outcome.value,
+            is_generation_eligible=False,
+            excluded_from_text_scoring=True,
+            eligibility_status=eligibility_status,
+        )
+
+    # Detect explicit abstention / refusal signals strictly from visible final text or refusal flag
     refusal_keywords = [
         "the provided evidence does not contain sufficient information",
         "does not contain sufficient information",
@@ -318,14 +519,7 @@ def compute_generation_metrics(
     is_abstention = (
         has_insufficient_evidence
         or any(phrase in lower_answer for phrase in refusal_keywords)
-        or len(answer_text) < 10
     )
-
-    unanswerable = expected_answerability in {
-        "unsupported_by_document",
-        "temporal_unanswerable",
-        "out_of_scope_unanswerable",
-    }
 
     # Answerability handling accuracy
     if expected_answerability == "answerable":
@@ -454,6 +648,10 @@ def compute_generation_metrics(
         total_citations_count=total_citations,
         target_chunks_cited_count=target_chunks_cited,
         target_chunks_count=target_chunks_count,
+        generation_outcome=outcome.value,
+        is_generation_eligible=True,
+        excluded_from_text_scoring=False,
+        eligibility_status=eligibility_status,
     )
 
 
@@ -537,6 +735,13 @@ def compute_verification_metrics(
     err = counts.get(ClaimVerificationVerdict.VERIFICATION_ERROR.value, 0)
     nli_disabled = counts.get(ClaimVerificationVerdict.NLI_DISABLED.value, 0)
 
+    raw_ext = getattr(verification_report, "extracted_claim_count", None)
+    raw_ver = getattr(verification_report, "verifiable_claim_count", None)
+    raw_exc = getattr(verification_report, "excluded_claim_count", None)
+    extracted_cnt = raw_ext if isinstance(raw_ext, int) else total_claims
+    verifiable_cnt = raw_ver if isinstance(raw_ver, int) else max(0, total_claims - unver)
+    excluded_cnt = raw_exc if isinstance(raw_exc, int) else unver
+
     # Descriptive verdict rates
     if total_claims > 0:
         supp_rate = round(supp / total_claims, 4)
@@ -593,6 +798,9 @@ def compute_verification_metrics(
         contradicted_claim_rate_on_answerable_queries=contra_ans_rate,
         conflicting_evidence_evaluated=False,  # Ground truth contains zero genuine conflict questions
         verdict_counts=dict(counts),
+        extracted_claims_count=extracted_cnt,
+        verifiable_claims_count=verifiable_cnt,
+        excluded_claims_count=excluded_cnt,
     )
 
 
@@ -629,6 +837,248 @@ def calculate_distribution_percentiles(values: list[float]) -> dict[str, Any]:
         "p95": round(float(np.percentile(arr, 95)), 2),
         "min": round(float(np.min(arr)), 2),
         "max": round(float(np.max(arr)), 2),
+    }
+
+
+def _effective_generation_outcome(result: QuestionEvaluationResult) -> str:
+    """Resolve the canonical outcome value consistently across result and generation metrics."""
+    if result.status == "error":
+        return GenerationOutcome.ERROR.value
+    return result.generation_metrics.generation_outcome or result.generation_outcome
+
+
+def _is_token_limit_termination(result: QuestionEvaluationResult) -> bool:
+    """Determine truncation strictly from backend termination metadata (not token counts)."""
+    if result.resource_metrics.done_reason is not None:
+        return result.resource_metrics.done_reason == "length"
+    return bool(result.resource_metrics.is_truncated)
+
+
+def _compute_generation_outcome_diagnostics(
+    subset: list[QuestionEvaluationResult],
+) -> dict[str, Any]:
+    """Compute mutually exclusive outcome counts plus orthogonal backend termination count."""
+    counts: dict[str, int] = {o.value: 0 for o in GenerationOutcome}
+    token_limit_terminations = 0
+    eligible_count = 0
+
+    for r in subset:
+        outcome_val = _effective_generation_outcome(r)
+        counts[outcome_val] = counts.get(outcome_val, 0) + 1
+        if r.status != "error" and r.generation_metrics.is_generation_eligible:
+            eligible_count += 1
+        if _is_token_limit_termination(r):
+            token_limit_terminations += 1
+
+    return {
+        "attempted_count": len(subset),
+        "usable_final_count": counts[GenerationOutcome.SUCCESS.value],
+        "partial_final_count": counts[GenerationOutcome.PARTIAL_FINAL.value],
+        "reasoning_only_count": counts[GenerationOutcome.REASONING_ONLY.value],
+        "empty_final_count": counts[GenerationOutcome.EMPTY_FINAL.value],
+        "uncertain_count": counts[GenerationOutcome.UNCERTAIN.value],
+        "unknown_outcome_count": counts[GenerationOutcome.UNKNOWN.value],
+        "generation_error_count": counts[GenerationOutcome.ERROR.value],
+        "eligible_text_scoring_count": eligible_count,
+        "excluded_text_scoring_count": len(subset) - eligible_count,
+        "token_limit_termination_count": token_limit_terminations,
+        "partial_final_scoring_policy": (
+            "Partial final answers (done_reason='length' with non-deliberation final text) remain "
+            "distinguishable via generation_outcome='partial_final' and ResourceMetrics.is_truncated=True. "
+            "After stripping any wrapper banner, their emitted visible text is included in lexical fact, "
+            "citation, end-to-end answerability, and complete-sentence claim verification, while "
+            "conditional_usable_only excludes them."
+        ),
+        "overlap_definition": (
+            "Mutually exclusive partition (no double counting): "
+            "usable_final_count + partial_final_count + reasoning_only_count + empty_final_count + "
+            "uncertain_count + unknown_outcome_count + generation_error_count == attempted_count. "
+            "token_limit_termination_count tracks backend done_reason=='length' orthogonally and "
+            "overlaps with partial_final_count, reasoning_only_count, uncertain_count, empty_final_count, "
+            "and unknown_outcome_count."
+        ),
+    }
+
+
+def _compute_generation_aggregates(
+    items: list[QuestionEvaluationResult],
+    *,
+    is_micro: bool,
+    all_questions_count: Optional[int] = None,
+    all_unans_count: Optional[int] = None,
+) -> dict[str, Any]:
+    """Compute generation and citation aggregates cleanly under micro or question-macro semantics.
+
+    Excludes non-eligible outcomes (`error`, `empty_final`, `reasoning_only`, `uncertain`) from
+    lexical fact and citation numerators/denominators, while computing answerability over `items`.
+    """
+    unans_labels = {
+        "unsupported_by_document",
+        "temporal_unanswerable",
+        "out_of_scope_unanswerable",
+    }
+    sub_unans = [r for r in items if r.expected_answerability in unans_labels]
+    eligible = [r for r in items if r.generation_metrics.is_generation_eligible]
+
+    ans_acc = (
+        round(
+            float(np.mean([1.0 if r.generation_metrics.answerability_handling_correct else 0.0 for r in items])),
+            4,
+        )
+        if items
+        else None
+    )
+    cor_abs = (
+        round(
+            float(np.mean([1.0 if r.generation_metrics.is_correct_abstention else 0.0 for r in sub_unans])),
+            4,
+        )
+        if sub_unans
+        else None
+    )
+    unsupp_ans = (
+        round(
+            float(np.mean([1.0 if r.generation_metrics.is_unsupported_answer else 0.0 for r in sub_unans])),
+            4,
+        )
+        if sub_unans
+        else None
+    )
+
+    if is_micro:
+        total_valid_cites = sum(r.generation_metrics.valid_citations_count for r in eligible)
+        total_cites = sum(r.generation_metrics.total_citations_count for r in eligible)
+        if total_cites > 0:
+            cite_prec: Optional[float] = round(float(total_valid_cites / total_cites), 4)
+        else:
+            p_vals = [
+                r.generation_metrics.question_level_citation_grounding_precision
+                for r in eligible
+                if r.generation_metrics.question_level_citation_grounding_precision is not None
+            ]
+            cite_prec = round(float(np.mean(p_vals)), 4) if p_vals else None
+
+        total_target_cited = sum(r.generation_metrics.target_chunks_cited_count for r in eligible)
+        total_targets = sum(r.generation_metrics.target_chunks_count for r in eligible)
+        if total_targets > 0:
+            cite_rec: Optional[float] = round(float(total_target_cited / total_targets), 4)
+        else:
+            r_vals = [
+                r.generation_metrics.question_level_citation_grounding_recall
+                for r in eligible
+                if r.generation_metrics.question_level_citation_grounding_recall is not None
+            ]
+            cite_rec = round(float(np.mean(r_vals)), 4) if r_vals else None
+
+        eligible_fact_bin = [
+            r for r in eligible
+            if r.generation_metrics.lexical_required_fact_coverage_binary is not None
+            and r.generation_metrics.total_facts_count > 0
+        ]
+        total_facts_cov = sum(r.generation_metrics.facts_covered_count for r in eligible_fact_bin)
+        total_facts = sum(r.generation_metrics.total_facts_count for r in eligible_fact_bin)
+        if total_facts > 0:
+            fact_cov_bin: Optional[float] = round(float(total_facts_cov / total_facts), 4)
+        else:
+            b_vals = [
+                r.generation_metrics.lexical_required_fact_coverage_binary
+                for r in eligible
+                if r.generation_metrics.lexical_required_fact_coverage_binary is not None
+            ]
+            fact_cov_bin = round(float(np.mean(b_vals)), 4) if b_vals else None
+
+        fact_weighted_sum = sum(
+            r.generation_metrics.lexical_required_fact_coverage * r.generation_metrics.total_facts_count
+            for r in eligible
+            if r.generation_metrics.lexical_required_fact_coverage is not None
+            and r.generation_metrics.total_facts_count > 0
+        )
+        fact_weighted_denom = sum(
+            r.generation_metrics.total_facts_count
+            for r in eligible
+            if r.generation_metrics.lexical_required_fact_coverage is not None
+            and r.generation_metrics.total_facts_count > 0
+        )
+        if fact_weighted_denom > 0:
+            fact_cov: Optional[float] = round(float(fact_weighted_sum / fact_weighted_denom), 4)
+        else:
+            c_vals = [
+                r.generation_metrics.lexical_required_fact_coverage
+                for r in eligible
+                if r.generation_metrics.lexical_required_fact_coverage is not None
+            ]
+            fact_cov = round(float(np.mean(c_vals)), 4) if c_vals else None
+    else:
+        def _mean_elig(getter: Any) -> Optional[float]:
+            vals = [getter(r) for r in eligible if getter(r) is not None]
+            return round(float(np.mean(vals)), 4) if vals else None
+
+        fact_cov = _mean_elig(lambda r: r.generation_metrics.lexical_required_fact_coverage)
+        fact_cov_bin = _mean_elig(lambda r: r.generation_metrics.lexical_required_fact_coverage_binary)
+        cite_prec = _mean_elig(lambda r: r.generation_metrics.question_level_citation_grounding_precision)
+        cite_rec = _mean_elig(lambda r: r.generation_metrics.question_level_citation_grounding_recall)
+
+    res: dict[str, Any] = {
+        "lexical_required_fact_coverage": fact_cov,
+        "lexical_required_fact_coverage_binary": fact_cov_bin,
+        "answerability_handling_accuracy": ans_acc,
+        "correct_abstention_rate": cor_abs,
+        "unsupported_answer_rate": unsupp_ans,
+        "question_level_citation_grounding_precision": cite_prec,
+        "question_level_citation_grounding_recall": cite_rec,
+    }
+    if all_questions_count is not None:
+        res["denominator"] = len(items)
+        res["excluded_count"] = all_questions_count - len(items)
+    if all_unans_count is not None:
+        res["unanswerable_denominator"] = len(sub_unans)
+        res["unanswerable_excluded_count"] = all_unans_count - len(sub_unans)
+    return res
+
+
+def _compute_conditional_generation_summary(
+    subset: list[QuestionEvaluationResult],
+    *,
+    is_micro: bool,
+) -> dict[str, Any]:
+    """Compute conditional metrics over complete usable answers and usable+partial answers."""
+    unanswerable_labels = {
+        "unsupported_by_document",
+        "temporal_unanswerable",
+        "out_of_scope_unanswerable",
+    }
+    all_unans_total = sum(1 for r in subset if r.expected_answerability in unanswerable_labels)
+
+    usable_only = [
+        r for r in subset if _effective_generation_outcome(r) == GenerationOutcome.SUCCESS.value
+    ]
+    usable_or_partial = [
+        r
+        for r in subset
+        if _effective_generation_outcome(r)
+        in {GenerationOutcome.SUCCESS.value, GenerationOutcome.PARTIAL_FINAL.value}
+    ]
+    partial_count = sum(
+        1 for r in subset if _effective_generation_outcome(r) == GenerationOutcome.PARTIAL_FINAL.value
+    )
+
+    usable_block = _compute_generation_aggregates(
+        usable_only,
+        is_micro=is_micro,
+        all_questions_count=len(subset),
+        all_unans_count=all_unans_total,
+    )
+    usable_or_partial_block = _compute_generation_aggregates(
+        usable_or_partial,
+        is_micro=is_micro,
+        all_questions_count=len(subset),
+        all_unans_count=all_unans_total,
+    )
+    usable_or_partial_block["partial_final_included_count"] = partial_count
+
+    return {
+        "usable_final_only": usable_block,
+        "usable_and_partial": usable_or_partial_block,
     }
 
 
@@ -698,7 +1148,13 @@ def aggregate_benchmark_metrics(
         domain_breakdown, and unweighted_macro_averages.
     """
     if not results:
-        return {"total_questions": 0, "status": "no_results"}
+        return {
+            "total_questions": 0,
+            "attempted_questions": 0,
+            "status": "no_results",
+            "generation_outcomes": _compute_generation_outcome_diagnostics([]),
+            "routing_summary": _compute_routing_summary([]),
+        }
 
     total_count = len(results)
     evaluable_retrieval = [r for r in results if r.retrieval_metrics.is_evaluable]
@@ -755,97 +1211,29 @@ def aggregate_benchmark_metrics(
         ]
         chunk_acc = round(float(np.mean(chunk_vals)), 4) if chunk_vals else None
 
-        # Generation pooled metrics
-        total_valid_cites = sum(r.generation_metrics.valid_citations_count for r in subset)
-        total_cites = sum(r.generation_metrics.total_citations_count for r in subset)
-        if total_cites > 0:
-            micro_cite_prec = round(float(total_valid_cites / total_cites), 4)
-        else:
-            prec_vals = [
-                r.generation_metrics.question_level_citation_grounding_precision
-                for r in subset
-                if r.generation_metrics.question_level_citation_grounding_precision is not None
-            ]
-            micro_cite_prec = round(float(np.mean(prec_vals)), 4) if prec_vals else None
-
-        total_target_cited = sum(r.generation_metrics.target_chunks_cited_count for r in subset)
-        total_targets = sum(r.generation_metrics.target_chunks_count for r in subset)
-        if total_targets > 0:
-            micro_cite_rec = round(float(total_target_cited / total_targets), 4)
-        else:
-            rec_vals = [
-                r.generation_metrics.question_level_citation_grounding_recall
-                for r in subset
-                if r.generation_metrics.question_level_citation_grounding_recall is not None
-            ]
-            micro_cite_rec = round(float(np.mean(rec_vals)), 4) if rec_vals else None
-
-        total_facts_cov = sum(r.generation_metrics.facts_covered_count for r in subset)
-        total_facts = sum(r.generation_metrics.total_facts_count for r in subset)
-        if total_facts > 0:
-            micro_fact_cov_bin = round(float(total_facts_cov / total_facts), 4)
-        else:
-            bin_vals = [
-                r.generation_metrics.lexical_required_fact_coverage_binary
-                for r in subset
-                if r.generation_metrics.lexical_required_fact_coverage_binary is not None
-            ]
-            micro_fact_cov_bin = round(float(np.mean(bin_vals)), 4) if bin_vals else None
-
-        fact_weighted_sum = sum(
-            r.generation_metrics.lexical_required_fact_coverage * r.generation_metrics.total_facts_count
-            for r in subset
-            if r.generation_metrics.lexical_required_fact_coverage is not None
-            and r.generation_metrics.total_facts_count > 0
-        )
-        fact_weighted_denom = sum(
-            r.generation_metrics.total_facts_count
-            for r in subset
-            if r.generation_metrics.lexical_required_fact_coverage is not None
-            and r.generation_metrics.total_facts_count > 0
-        )
-        if fact_weighted_denom > 0:
-            micro_fact_cov = round(float(fact_weighted_sum / fact_weighted_denom), 4)
-        else:
-            cov_vals = [
-                r.generation_metrics.lexical_required_fact_coverage
-                for r in subset
-                if r.generation_metrics.lexical_required_fact_coverage is not None
-            ]
-            micro_fact_cov = round(float(np.mean(cov_vals)), 4) if cov_vals else None
-
-        ans_acc = (
-            round(
-                float(np.mean([1.0 if r.generation_metrics.answerability_handling_correct else 0.0 for r in subset])),
-                4,
-            )
-            if subset
-            else None
-        )
-        cor_abs = (
-            round(
-                float(np.mean([1.0 if r.generation_metrics.is_correct_abstention else 0.0 for r in sub_unans])),
-                4,
-            )
-            if sub_unans
-            else None
-        )
-        unsupp_ans = (
-            round(
-                float(np.mean([1.0 if r.generation_metrics.is_unsupported_answer else 0.0 for r in sub_unans])),
-                4,
-            )
-            if sub_unans
-            else None
-        )
+        # Generation pooled metrics (exclude failed, empty, reasoning-only, and uncertain outputs
+        # from lexical fact and citation scoring, while keeping them as failures in end-to-end answerability)
+        eligible_gen = [r for r in subset if r.generation_metrics.is_generation_eligible]
+        gen_stats = _compute_generation_aggregates(subset, is_micro=True)
+        micro_fact_cov = gen_stats["lexical_required_fact_coverage"]
+        micro_fact_cov_bin = gen_stats["lexical_required_fact_coverage_binary"]
+        ans_acc = gen_stats["answerability_handling_accuracy"]
+        cor_abs = gen_stats["correct_abstention_rate"]
+        unsupp_ans = gen_stats["unsupported_answer_rate"]
+        micro_cite_prec = gen_stats["question_level_citation_grounding_precision"]
+        micro_cite_rec = gen_stats["question_level_citation_grounding_recall"]
 
         # Verification pooled claims
         ver_exec = [r for r in subset if r.verification_metrics.verification_executed]
         tot_claims = sum(r.verification_metrics.total_claims for r in ver_exec)
+        tot_extracted_claims = sum(r.verification_metrics.extracted_claims_count for r in ver_exec)
+        tot_verifiable_claims = sum(r.verification_metrics.verifiable_claims_count for r in ver_exec)
+        tot_excluded_claims = sum(r.verification_metrics.excluded_claims_count for r in ver_exec)
         supp_claims = sum(r.verification_metrics.supported_claims for r in ver_exec)
         contra_claims = sum(r.verification_metrics.contradicted_claims for r in ver_exec)
         nei_claims = sum(r.verification_metrics.not_enough_info_claims for r in ver_exec)
         unver_claims = sum(r.verification_metrics.unverifiable_claims for r in ver_exec)
+        nli_dis_claims = sum(r.verification_metrics.nli_disabled_claims for r in ver_exec)
 
         if tot_claims > 0:
             ver_cov = round(float((supp_claims + contra_claims) / tot_claims), 4)
@@ -894,19 +1282,23 @@ def aggregate_benchmark_metrics(
                 "lexical_required_fact_coverage": micro_fact_cov,
                 "lexical_required_fact_coverage_binary": micro_fact_cov_bin,
                 "answerability_handling_accuracy": ans_acc,
+                "end_to_end_answerability_denominator": len(subset),
                 "correct_abstention_rate": cor_abs,
                 "unsupported_answer_rate": unsupp_ans,
                 "question_level_citation_grounding_precision": micro_cite_prec,
                 "question_level_citation_grounding_recall": micro_cite_rec,
+                "eligible_text_scoring_questions": len(eligible_gen),
+                "excluded_text_scoring_questions": len(subset) - len(eligible_gen),
                 "evaluable_citation_questions": len(
                     [
-                        r for r in subset
+                        r for r in eligible_gen
                         if r.generation_metrics.question_level_citation_grounding_precision is not None
                     ]
                 ),
                 "excluded_zero_citation_questions": len(
-                    [r for r in subset if r.generation_metrics.total_citations_count == 0]
+                    [r for r in eligible_gen if r.generation_metrics.total_citations_count == 0]
                 ),
+                "conditional_metrics": _compute_conditional_generation_summary(subset, is_micro=True),
             },
             "verification": {
                 "verification_coverage": ver_cov,
@@ -940,6 +1332,11 @@ def aggregate_benchmark_metrics(
                         if r.verification_metrics.verification_executed and r.verification_metrics.total_claims == 0
                     ]
                 ),
+                "total_claims_denominator": tot_claims,
+                "extracted_claims_count": tot_extracted_claims,
+                "verifiable_claims_denominator": tot_verifiable_claims,
+                "excluded_claims_count": tot_excluded_claims,
+                "nli_disabled_claims": nli_dis_claims,
                 "conflicting_evidence_evaluated": False,
             },
             "resources": {
@@ -1028,14 +1425,17 @@ def aggregate_benchmark_metrics(
             },
             "generation": {
                 "lexical_required_fact_coverage": _mean_metric(
-                    subset, lambda r: r.generation_metrics.lexical_required_fact_coverage
+                    [r for r in subset if r.generation_metrics.is_generation_eligible],
+                    lambda r: r.generation_metrics.lexical_required_fact_coverage,
                 ),
                 "lexical_required_fact_coverage_binary": _mean_metric(
-                    subset, lambda r: r.generation_metrics.lexical_required_fact_coverage_binary
+                    [r for r in subset if r.generation_metrics.is_generation_eligible],
+                    lambda r: r.generation_metrics.lexical_required_fact_coverage_binary,
                 ),
                 "answerability_handling_accuracy": _mean_metric(
                     subset, lambda r: 1.0 if r.generation_metrics.answerability_handling_correct else 0.0
                 ),
+                "end_to_end_answerability_denominator": len(subset),
                 "correct_abstention_rate": _mean_metric(
                     sub_unans,
                     lambda r: 1.0 if r.generation_metrics.is_correct_abstention else 0.0
@@ -1045,20 +1445,34 @@ def aggregate_benchmark_metrics(
                     lambda r: 1.0 if r.generation_metrics.is_unsupported_answer else 0.0
                 ),
                 "question_level_citation_grounding_precision": _mean_metric(
-                    subset, lambda r: r.generation_metrics.question_level_citation_grounding_precision
+                    [r for r in subset if r.generation_metrics.is_generation_eligible],
+                    lambda r: r.generation_metrics.question_level_citation_grounding_precision,
                 ),
                 "question_level_citation_grounding_recall": _mean_metric(
-                    subset, lambda r: r.generation_metrics.question_level_citation_grounding_recall
+                    [r for r in subset if r.generation_metrics.is_generation_eligible],
+                    lambda r: r.generation_metrics.question_level_citation_grounding_recall,
+                ),
+                "eligible_text_scoring_questions": len(
+                    [r for r in subset if r.generation_metrics.is_generation_eligible]
+                ),
+                "excluded_text_scoring_questions": len(
+                    [r for r in subset if not r.generation_metrics.is_generation_eligible]
                 ),
                 "evaluable_citation_questions": len(
                     [
                         r for r in subset
-                        if r.generation_metrics.question_level_citation_grounding_precision is not None
+                        if r.generation_metrics.is_generation_eligible
+                        and r.generation_metrics.question_level_citation_grounding_precision is not None
                     ]
                 ),
                 "excluded_zero_citation_questions": len(
-                    [r for r in subset if r.generation_metrics.total_citations_count == 0]
+                    [
+                        r for r in subset
+                        if r.generation_metrics.is_generation_eligible
+                        and r.generation_metrics.total_citations_count == 0
+                    ]
                 ),
+                "conditional_metrics": _compute_conditional_generation_summary(subset, is_micro=False),
             },
             "verification": {
                 "verification_coverage": _mean_metric(
@@ -1171,6 +1585,7 @@ def aggregate_benchmark_metrics(
         d_mrr_vals = [r.retrieval_metrics.mrr_at_5 for r in sub_d_ret if r.retrieval_metrics.mrr_at_5 is not None]
         d_summary["retrieval"]["mrr_at_5"] = round(float(np.mean(d_mrr_vals)), 4) if d_mrr_vals else None
         d_summary["question_macro"] = _compute_question_macro_metrics(d_items)
+        d_summary["generation_outcomes"] = _compute_generation_outcome_diagnostics(d_items)
         domain_summaries[d_name] = d_summary
 
     # Unweighted Macro-average across domains (Domain-Macro)
@@ -1211,13 +1626,64 @@ def aggregate_benchmark_metrics(
         else:
             macro_summary.setdefault(section, {})[m_key] = None
 
+    generation_outcomes = _compute_generation_outcome_diagnostics(results)
+    routing_summary = _compute_routing_summary(results)
+
     return {
         "total_questions": total_count,
+        "attempted_questions": total_count,
         "evaluable_retrieval_questions": len(evaluable_retrieval),
+        "generation_outcomes": generation_outcomes,
+        "routing_summary": routing_summary,
+        "conditional_usable_metrics": {
+            "micro": micro_summary["generation"]["conditional_metrics"],
+            "question_macro": question_macro_summary["generation"]["conditional_metrics"],
+        },
         "micro_averages": micro_summary,
         "question_macro_averages": question_macro_summary,
         "domain_breakdown": domain_summaries,
         "unweighted_macro_averages": macro_summary,
+    }
+
+
+def _compute_routing_summary(results: list[QuestionEvaluationResult]) -> dict[str, Any]:
+    """Summarize explicit routing decisions, rerank execution counts, and cold-start downgrades."""
+    requested = 0
+    executed = 0
+    cold_skips = 0
+    nominated_counts: dict[str, int] = {}
+    executed_counts: dict[str, int] = {}
+    skip_reasons: dict[str, int] = {}
+
+    for r in results:
+        rd = r.routing_diagnostics
+        if rd.reranking_requested:
+            requested += 1
+        if rd.reranking_executed:
+            executed += 1
+        if rd.skipped_due_to_cold_start:
+            cold_skips += 1
+        if rd.initially_nominated_strategy:
+            nominated_counts[rd.initially_nominated_strategy] = (
+                nominated_counts.get(rd.initially_nominated_strategy, 0) + 1
+            )
+        if rd.executed_strategy:
+            executed_counts[rd.executed_strategy] = (
+                executed_counts.get(rd.executed_strategy, 0) + 1
+            )
+        if rd.skip_or_downgrade_reason:
+            skip_reasons[rd.skip_or_downgrade_reason] = (
+                skip_reasons.get(rd.skip_or_downgrade_reason, 0) + 1
+            )
+
+    return {
+        "total_questions": len(results),
+        "reranking_requested_count": requested,
+        "reranking_executed_count": executed,
+        "skipped_due_to_cold_start_count": cold_skips,
+        "nominated_strategy_counts": nominated_counts,
+        "executed_strategy_counts": executed_counts,
+        "skip_or_downgrade_reason_counts": skip_reasons,
     }
 
 

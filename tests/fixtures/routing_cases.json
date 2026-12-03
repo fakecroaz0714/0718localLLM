@@ -1,0 +1,131 @@
+{
+  "purpose": "Authored policy regression cases, not held-out model accuracy evidence.",
+  "cases": [
+    {
+      "id": "b1",
+      "subject": "blockchain",
+      "question": "Define nonce.",
+      "document_count": 1,
+      "advanced": false
+    },
+    {
+      "id": "b2",
+      "subject": "blockchain",
+      "question": "What is a nonce and why do miners change it?",
+      "document_count": 1,
+      "advanced": false
+    },
+    {
+      "id": "b3",
+      "subject": "blockchain",
+      "question": "List the six components of a Bitcoin block header.",
+      "document_count": 1,
+      "advanced": false
+    },
+    {
+      "id": "b4",
+      "subject": "blockchain",
+      "question": "Explain Proof of Stake and give Ethereum’s validator count today.",
+      "document_count": 1,
+      "advanced": true
+    },
+    {
+      "id": "b5",
+      "subject": "blockchain",
+      "question": "Compare Proof of Work and Proof of Stake.",
+      "document_count": 1,
+      "advanced": true
+    },
+    {
+      "id": "b6",
+      "subject": "blockchain",
+      "question": "What is consensus?",
+      "document_count": 2,
+      "advanced": true
+    },
+    {
+      "id": "e1",
+      "subject": "english",
+      "question": "Define shadowing.",
+      "document_count": 1,
+      "advanced": false
+    },
+    {
+      "id": "e2",
+      "subject": "english",
+      "question": "List the practice activities in these notes.",
+      "document_count": 1,
+      "advanced": false
+    },
+    {
+      "id": "e3",
+      "subject": "english",
+      "question": "Explain shadowing and provide a practice plan.",
+      "document_count": 1,
+      "advanced": true
+    },
+    {
+      "id": "e4",
+      "subject": "english",
+      "question": "How does shadowing work? How should I track mistakes?",
+      "document_count": 1,
+      "advanced": true
+    },
+    {
+      "id": "e5",
+      "subject": "english",
+      "question": "Evaluate the benefits of timed speaking practice.",
+      "document_count": 1,
+      "advanced": true
+    },
+    {
+      "id": "e6",
+      "subject": "english",
+      "question": "What is fluency?",
+      "document_count": 1,
+      "advanced": false
+    },
+    {
+      "id": "g1",
+      "subject": "grammar",
+      "question": "Define a noun.",
+      "document_count": 1,
+      "advanced": false
+    },
+    {
+      "id": "g2",
+      "subject": "grammar",
+      "question": "List the parts of speech.",
+      "document_count": 1,
+      "advanced": false
+    },
+    {
+      "id": "g3",
+      "subject": "grammar",
+      "question": "Explain subject-verb agreement and identify exceptions.",
+      "document_count": 1,
+      "advanced": true
+    },
+    {
+      "id": "g4",
+      "subject": "grammar",
+      "question": "Contrast past simple and present perfect.",
+      "document_count": 1,
+      "advanced": true
+    },
+    {
+      "id": "g5",
+      "subject": "grammar",
+      "question": "What is a clause?",
+      "document_count": 1,
+      "advanced": false
+    },
+    {
+      "id": "g6",
+      "subject": "grammar",
+      "question": "1. Define a clause. 2. Explain relative pronouns.",
+      "document_count": 1,
+      "advanced": true
+    }
+  ]
+}

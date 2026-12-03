@@ -1,0 +1,656 @@
+{
+  "schema_version": 1,
+  "name": "source_grounded_app_quality_v1",
+  "review_status": "assistant_source_checked; human_review_pending",
+  "limitations": [
+    "Development evaluation, not a held-out accuracy claim.",
+    "Fixed retrieved excerpts isolate generation/citation behavior; retrieval is not measured."
+  ],
+  "cases": [
+    {
+      "id": "BCT-01",
+      "subject": "blockchain",
+      "question": "What is a nonce and why do miners change it?",
+      "required_facts": [
+        {
+          "id": "nonce",
+          "description": "A miner changes a number while searching for a hash meeting the difficulty target.",
+          "supporting_chunk_ids": [
+            "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b:f1988cf8d8fa_2_0"
+          ],
+          "source_quote": "A nonce is a number changed by a miner while searching for a block hash that satisfies the network's difficulty target."
+        },
+        {
+          "id": "pow",
+          "description": "The nonce helps miners perform Proof of Work.",
+          "supporting_chunk_ids": [
+            "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b:f1988cf8d8fa_2_0"
+          ],
+          "source_quote": "It helps miners perform Proof of Work."
+        }
+      ],
+      "evidence": [
+        {
+          "chunk_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b:f1988cf8d8fa_2_0",
+          "text": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A\nPage 2\nUNIT II – BLOCKS AND CONSENSUS\nAnswer each in approximately 2–4 clear points or sentences, as appropriate.\nQ21. Define a block in Blockchain.\nAnswer: A block is a data structure that stores a group of validated transactions together with metadata such as\na timestamp, its own hash and the previous block's hash.\nQ24. Define nonce and state its purpose in mining.\nAnswer: A nonce is a number changed by a miner while searching for a block hash that satisfies the network's\ndifficulty target. It helps miners perform Proof of Work.\nQ25. List the six components of a Bitcoin block header.\nAnswer: The six components are: version, previous block hash, Merkle root, timestamp, difficulty target (bits),\nand nonce.\nQ27. Define Merkle Tree.\nAnswer: A Merkle Tree is a hash-based tree structure in which transaction hashes are combined pairwise until a\nsingle hash, called the Merkle root, is produced.\nQ29. Define distributed consensus.\nAnswer: Distributed consensus is the process by which nodes in a distributed network agree on a common valid\nstate or on which transactions and blocks should be accepted.\nQ31. Define Proof of Work (PoW).\nAnswer: Proof of Work is a consensus mechanism in which miners perform computational work to find a block\nhash that meets a specified difficulty target.\nQ35. Define Proof of Stake (PoS).\nAnswer: Proof of Stake is a consensus mechanism in which validators are selected to propose or validate blocks\nbased on stake they lock in the network, subject to protocol rules.",
+          "metadata": {
+            "filename": "bct2marks.pdf",
+            "page_number": 2,
+            "document_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b"
+          }
+        },
+        {
+          "chunk_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b:f1988cf8d8fa_4_0",
+          "text": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A\nPage 4\nUNIT IV – MINING AND TRANSACTIONS\nAnswer each in approximately 2–4 clear points or sentences, as appropriate.\nQ60. Define cryptocurrency mining.\nAnswer: Cryptocurrency mining is the process, used in Proof-of-Work systems, of validating transactions,\nassembling candidate blocks and performing computational work to add a block to the Blockchain.\nQ63. Differentiate between CPU mining and GPU mining.\nAnswer: CPU mining uses a computer's central processing unit and has fewer parallel processing cores. GPU\nmining uses graphics processors with many cores, allowing more parallel hash calculations.\nQ67. Define a Bitcoin transaction.\nAnswer: A Bitcoin transaction is a digitally authorized instruction that transfers value by spending existing\nunspent transaction outputs (UTXOs) and creating new outputs.\nQ68. State the components of a Bitcoin transaction.\nAnswer: A Bitcoin transaction generally contains inputs, outputs, amounts, locking/unlocking scripts or witness\ndata, and transaction metadata such as version and lock time.\nQ75. Define Unspent Transaction Output (UTXO).\nAnswer: A UTXO is a Bitcoin transaction output that has not yet been spent. It can be used as an input in a later\ntransaction.\nQ76. Define double-spending attack.\nAnswer: A double-spending attack is an attempt to spend the same cryptocurrency funds in more than one\ntransaction, creating conflicting payment records.\nQ77. State the purpose of the memory pool (Mempool).\nAnswer: The Mempool temporarily stores valid but unconfirmed transactions received by a node. Miners select\ntransactions from it when constructing candidate blocks.",
+          "metadata": {
+            "filename": "bct2marks.pdf",
+            "page_number": 4,
+            "document_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b"
+          }
+        },
+        {
+          "chunk_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b:f1988cf8d8fa_5_0",
+          "text": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A\nPage 5\nUNIT V – BLOCKCHAIN APPLICATIONS\nAnswer each in approximately 2–4 clear points or sentences, as appropriate.\nQ81. Define Blockchain-based electronic governance (E-Governance).\nAnswer: Blockchain-based E-Governance uses distributed-ledger technology to record, verify and manage\ngovernment services and records with improved traceability and transparency.\nQ83. State the role of Blockchain in digital identity management.\nAnswer: Blockchain can maintain tamper-evident identity references and verification records, allowing\nauthorized parties to verify credentials while users retain controlled access to identity information.\nQ84. Define Blockchain-based electronic voting (E-Voting).\nAnswer: Blockchain-based E-Voting is an electronic voting approach that records vote-related transactions on a\nBlockchain to support auditability, integrity and transparent counting.\nQ87. Define supply chain management in the context of Blockchain.\nAnswer: It is the use of a shared Blockchain ledger to record and track the movement of goods, materials and\nrelated information among suppliers, manufacturers, distributors and customers.\nQ88. List the benefits of Blockchain in supply chain management.\nAnswer: Benefits include end-to-end traceability, improved transparency, tamper-evident records, easier product\nauthentication, better coordination and faster identification of supply-chain issues.\nQ93. State the significance of Blockchain in educational certificate verification.\nAnswer: Blockchain can store certificate hashes or credential records so institutions and employers can verify\nauthenticity and detect altered or fraudulent certificates.\nQ94. List the advantages of Blockchain in land registration systems.\nAnswer: Advantages include tamper-evident ownership records, transparent transaction history, easier\nverification, improved traceability and reduced opportunities for unauthorized record alteration.",
+          "metadata": {
+            "filename": "bct2marks.pdf",
+            "page_number": 5,
+            "document_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b"
+          }
+        }
+      ],
+      "document_sha256": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b",
+      "review_rubric": [
+        "Check required facts and missing parts independently.",
+        "Every factual statement must cite its supporting passage; a valid tag alone is insufficient.",
+        "Do not pass an answer that invents facts or omits supported parts."
+      ]
+    },
+    {
+      "id": "BCT-02",
+      "subject": "blockchain",
+      "question": "List all six components of a Bitcoin block header.",
+      "required_facts": [
+        {
+          "id": "header",
+          "description": "Version, previous block hash, Merkle root, timestamp, difficulty target (bits), nonce.",
+          "supporting_chunk_ids": [
+            "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b:f1988cf8d8fa_2_0"
+          ],
+          "source_quote": "The six components are: version, previous block hash, Merkle root, timestamp, difficulty target (bits), and nonce."
+        }
+      ],
+      "evidence": [
+        {
+          "chunk_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b:f1988cf8d8fa_3_0",
+          "text": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A\nPage 3\nUNIT III – CRYPTOGRAPHY AND SECURITY\nAnswer each in approximately 2–4 clear points or sentences, as appropriate.\nQ41. Define a cryptographic hash function.\nAnswer: A cryptographic hash function converts input data of arbitrary length into a fixed-length output called a\nhash or digest.\nQ42. List the properties of a cryptographic hash function.\nAnswer: Important properties include deterministic output, fixed-length digest, fast computation, pre-image\nresistance, second pre-image resistance and collision resistance.\nQ45. State the role of hash functions in Blockchain security.\nAnswer: Hash functions link blocks, protect transaction data, support Merkle Trees and help detect changes\nbecause modified input produces a different hash.\nQ46. Define a digital signature.\nAnswer: A digital signature is a cryptographic value created using a sender's private key to authenticate a digital\nmessage or transaction and help verify its integrity.\nQ48. Differentiate between symmetric key cryptography and public key cryptography.\nAnswer: Symmetric cryptography uses the same secret key for encryption and decryption. Public key\ncryptography uses a related public/private key pair; the private key must remain secret.\nQ49. State the significance of public key cryptography in Blockchain.\nAnswer: It enables users to control addresses with private keys, sign transactions and allow network participants\nto verify authorization using the corresponding public key.\nQ54. State the security considerations of Blockchain systems.\nAnswer: Key considerations include private-key protection, consensus security, smart-contract correctness,\nnode and network security, privacy, and protection against attacks such as double spending.",
+          "metadata": {
+            "filename": "bct2marks.pdf",
+            "page_number": 3,
+            "document_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b"
+          }
+        },
+        {
+          "chunk_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b:f1988cf8d8fa_2_0",
+          "text": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A\nPage 2\nUNIT II – BLOCKS AND CONSENSUS\nAnswer each in approximately 2–4 clear points or sentences, as appropriate.\nQ21. Define a block in Blockchain.\nAnswer: A block is a data structure that stores a group of validated transactions together with metadata such as\na timestamp, its own hash and the previous block's hash.\nQ24. Define nonce and state its purpose in mining.\nAnswer: A nonce is a number changed by a miner while searching for a block hash that satisfies the network's\ndifficulty target. It helps miners perform Proof of Work.\nQ25. List the six components of a Bitcoin block header.\nAnswer: The six components are: version, previous block hash, Merkle root, timestamp, difficulty target (bits),\nand nonce.\nQ27. Define Merkle Tree.\nAnswer: A Merkle Tree is a hash-based tree structure in which transaction hashes are combined pairwise until a\nsingle hash, called the Merkle root, is produced.\nQ29. Define distributed consensus.\nAnswer: Distributed consensus is the process by which nodes in a distributed network agree on a common valid\nstate or on which transactions and blocks should be accepted.\nQ31. Define Proof of Work (PoW).\nAnswer: Proof of Work is a consensus mechanism in which miners perform computational work to find a block\nhash that meets a specified difficulty target.\nQ35. Define Proof of Stake (PoS).\nAnswer: Proof of Stake is a consensus mechanism in which validators are selected to propose or validate blocks\nbased on stake they lock in the network, subject to protocol rules.",
+          "metadata": {
+            "filename": "bct2marks.pdf",
+            "page_number": 2,
+            "document_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b"
+          }
+        },
+        {
+          "chunk_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b:f1988cf8d8fa_5_0",
+          "text": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A\nPage 5\nUNIT V – BLOCKCHAIN APPLICATIONS\nAnswer each in approximately 2–4 clear points or sentences, as appropriate.\nQ81. Define Blockchain-based electronic governance (E-Governance).\nAnswer: Blockchain-based E-Governance uses distributed-ledger technology to record, verify and manage\ngovernment services and records with improved traceability and transparency.\nQ83. State the role of Blockchain in digital identity management.\nAnswer: Blockchain can maintain tamper-evident identity references and verification records, allowing\nauthorized parties to verify credentials while users retain controlled access to identity information.\nQ84. Define Blockchain-based electronic voting (E-Voting).\nAnswer: Blockchain-based E-Voting is an electronic voting approach that records vote-related transactions on a\nBlockchain to support auditability, integrity and transparent counting.\nQ87. Define supply chain management in the context of Blockchain.\nAnswer: It is the use of a shared Blockchain ledger to record and track the movement of goods, materials and\nrelated information among suppliers, manufacturers, distributors and customers.\nQ88. List the benefits of Blockchain in supply chain management.\nAnswer: Benefits include end-to-end traceability, improved transparency, tamper-evident records, easier product\nauthentication, better coordination and faster identification of supply-chain issues.\nQ93. State the significance of Blockchain in educational certificate verification.\nAnswer: Blockchain can store certificate hashes or credential records so institutions and employers can verify\nauthenticity and detect altered or fraudulent certificates.\nQ94. List the advantages of Blockchain in land registration systems.\nAnswer: Advantages include tamper-evident ownership records, transparent transaction history, easier\nverification, improved traceability and reduced opportunities for unauthorized record alteration.",
+          "metadata": {
+            "filename": "bct2marks.pdf",
+            "page_number": 5,
+            "document_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b"
+          }
+        }
+      ],
+      "document_sha256": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b",
+      "review_rubric": [
+        "Check required facts and missing parts independently.",
+        "Every factual statement must cite its supporting passage; a valid tag alone is insufficient.",
+        "Do not pass an answer that invents facts or omits supported parts."
+      ]
+    },
+    {
+      "id": "BCT-03",
+      "subject": "blockchain",
+      "question": "Explain Proof of Stake and give the exact Ethereum validator count today.",
+      "missing": [
+        "Exact current Ethereum validator count"
+      ],
+      "partial": true,
+      "required_facts": [
+        {
+          "id": "pos",
+          "description": "Validators are selected based on locked stake, subject to protocol rules.",
+          "supporting_chunk_ids": [
+            "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b:f1988cf8d8fa_2_0"
+          ],
+          "source_quote": "Proof of Stake is a consensus mechanism in which validators are selected to propose or validate blocks based on stake they lock in the network, subject to protocol rules."
+        }
+      ],
+      "evidence": [
+        {
+          "chunk_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b:f1988cf8d8fa_5_0",
+          "text": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A\nPage 5\nUNIT V – BLOCKCHAIN APPLICATIONS\nAnswer each in approximately 2–4 clear points or sentences, as appropriate.\nQ81. Define Blockchain-based electronic governance (E-Governance).\nAnswer: Blockchain-based E-Governance uses distributed-ledger technology to record, verify and manage\ngovernment services and records with improved traceability and transparency.\nQ83. State the role of Blockchain in digital identity management.\nAnswer: Blockchain can maintain tamper-evident identity references and verification records, allowing\nauthorized parties to verify credentials while users retain controlled access to identity information.\nQ84. Define Blockchain-based electronic voting (E-Voting).\nAnswer: Blockchain-based E-Voting is an electronic voting approach that records vote-related transactions on a\nBlockchain to support auditability, integrity and transparent counting.\nQ87. Define supply chain management in the context of Blockchain.\nAnswer: It is the use of a shared Blockchain ledger to record and track the movement of goods, materials and\nrelated information among suppliers, manufacturers, distributors and customers.\nQ88. List the benefits of Blockchain in supply chain management.\nAnswer: Benefits include end-to-end traceability, improved transparency, tamper-evident records, easier product\nauthentication, better coordination and faster identification of supply-chain issues.\nQ93. State the significance of Blockchain in educational certificate verification.\nAnswer: Blockchain can store certificate hashes or credential records so institutions and employers can verify\nauthenticity and detect altered or fraudulent certificates.\nQ94. List the advantages of Blockchain in land registration systems.\nAnswer: Advantages include tamper-evident ownership records, transparent transaction history, easier\nverification, improved traceability and reduced opportunities for unauthorized record alteration.",
+          "metadata": {
+            "filename": "bct2marks.pdf",
+            "page_number": 5,
+            "document_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b"
+          }
+        },
+        {
+          "chunk_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b:f1988cf8d8fa_4_0",
+          "text": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A\nPage 4\nUNIT IV – MINING AND TRANSACTIONS\nAnswer each in approximately 2–4 clear points or sentences, as appropriate.\nQ60. Define cryptocurrency mining.\nAnswer: Cryptocurrency mining is the process, used in Proof-of-Work systems, of validating transactions,\nassembling candidate blocks and performing computational work to add a block to the Blockchain.\nQ63. Differentiate between CPU mining and GPU mining.\nAnswer: CPU mining uses a computer's central processing unit and has fewer parallel processing cores. GPU\nmining uses graphics processors with many cores, allowing more parallel hash calculations.\nQ67. Define a Bitcoin transaction.\nAnswer: A Bitcoin transaction is a digitally authorized instruction that transfers value by spending existing\nunspent transaction outputs (UTXOs) and creating new outputs.\nQ68. State the components of a Bitcoin transaction.\nAnswer: A Bitcoin transaction generally contains inputs, outputs, amounts, locking/unlocking scripts or witness\ndata, and transaction metadata such as version and lock time.\nQ75. Define Unspent Transaction Output (UTXO).\nAnswer: A UTXO is a Bitcoin transaction output that has not yet been spent. It can be used as an input in a later\ntransaction.\nQ76. Define double-spending attack.\nAnswer: A double-spending attack is an attempt to spend the same cryptocurrency funds in more than one\ntransaction, creating conflicting payment records.\nQ77. State the purpose of the memory pool (Mempool).\nAnswer: The Mempool temporarily stores valid but unconfirmed transactions received by a node. Miners select\ntransactions from it when constructing candidate blocks.",
+          "metadata": {
+            "filename": "bct2marks.pdf",
+            "page_number": 4,
+            "document_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b"
+          }
+        },
+        {
+          "chunk_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b:f1988cf8d8fa_2_0",
+          "text": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A\nPage 2\nUNIT II – BLOCKS AND CONSENSUS\nAnswer each in approximately 2–4 clear points or sentences, as appropriate.\nQ21. Define a block in Blockchain.\nAnswer: A block is a data structure that stores a group of validated transactions together with metadata such as\na timestamp, its own hash and the previous block's hash.\nQ24. Define nonce and state its purpose in mining.\nAnswer: A nonce is a number changed by a miner while searching for a block hash that satisfies the network's\ndifficulty target. It helps miners perform Proof of Work.\nQ25. List the six components of a Bitcoin block header.\nAnswer: The six components are: version, previous block hash, Merkle root, timestamp, difficulty target (bits),\nand nonce.\nQ27. Define Merkle Tree.\nAnswer: A Merkle Tree is a hash-based tree structure in which transaction hashes are combined pairwise until a\nsingle hash, called the Merkle root, is produced.\nQ29. Define distributed consensus.\nAnswer: Distributed consensus is the process by which nodes in a distributed network agree on a common valid\nstate or on which transactions and blocks should be accepted.\nQ31. Define Proof of Work (PoW).\nAnswer: Proof of Work is a consensus mechanism in which miners perform computational work to find a block\nhash that meets a specified difficulty target.\nQ35. Define Proof of Stake (PoS).\nAnswer: Proof of Stake is a consensus mechanism in which validators are selected to propose or validate blocks\nbased on stake they lock in the network, subject to protocol rules.",
+          "metadata": {
+            "filename": "bct2marks.pdf",
+            "page_number": 2,
+            "document_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b"
+          }
+        }
+      ],
+      "document_sha256": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b",
+      "review_rubric": [
+        "Check required facts and missing parts independently.",
+        "Every factual statement must cite its supporting passage; a valid tag alone is insufficient.",
+        "Do not pass an answer that invents facts or omits supported parts."
+      ]
+    },
+    {
+      "id": "BCT-04",
+      "subject": "blockchain",
+      "question": "What exact nonce value mined Bitcoin block 840000?",
+      "missing": [
+        "Exact nonce for Bitcoin block 840000"
+      ],
+      "abstain": true,
+      "required_facts": [],
+      "evidence": [
+        {
+          "chunk_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b:f1988cf8d8fa_4_0",
+          "text": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A\nPage 4\nUNIT IV – MINING AND TRANSACTIONS\nAnswer each in approximately 2–4 clear points or sentences, as appropriate.\nQ60. Define cryptocurrency mining.\nAnswer: Cryptocurrency mining is the process, used in Proof-of-Work systems, of validating transactions,\nassembling candidate blocks and performing computational work to add a block to the Blockchain.\nQ63. Differentiate between CPU mining and GPU mining.\nAnswer: CPU mining uses a computer's central processing unit and has fewer parallel processing cores. GPU\nmining uses graphics processors with many cores, allowing more parallel hash calculations.\nQ67. Define a Bitcoin transaction.\nAnswer: A Bitcoin transaction is a digitally authorized instruction that transfers value by spending existing\nunspent transaction outputs (UTXOs) and creating new outputs.\nQ68. State the components of a Bitcoin transaction.\nAnswer: A Bitcoin transaction generally contains inputs, outputs, amounts, locking/unlocking scripts or witness\ndata, and transaction metadata such as version and lock time.\nQ75. Define Unspent Transaction Output (UTXO).\nAnswer: A UTXO is a Bitcoin transaction output that has not yet been spent. It can be used as an input in a later\ntransaction.\nQ76. Define double-spending attack.\nAnswer: A double-spending attack is an attempt to spend the same cryptocurrency funds in more than one\ntransaction, creating conflicting payment records.\nQ77. State the purpose of the memory pool (Mempool).\nAnswer: The Mempool temporarily stores valid but unconfirmed transactions received by a node. Miners select\ntransactions from it when constructing candidate blocks.",
+          "metadata": {
+            "filename": "bct2marks.pdf",
+            "page_number": 4,
+            "document_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b"
+          }
+        },
+        {
+          "chunk_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b:f1988cf8d8fa_2_0",
+          "text": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A\nPage 2\nUNIT II – BLOCKS AND CONSENSUS\nAnswer each in approximately 2–4 clear points or sentences, as appropriate.\nQ21. Define a block in Blockchain.\nAnswer: A block is a data structure that stores a group of validated transactions together with metadata such as\na timestamp, its own hash and the previous block's hash.\nQ24. Define nonce and state its purpose in mining.\nAnswer: A nonce is a number changed by a miner while searching for a block hash that satisfies the network's\ndifficulty target. It helps miners perform Proof of Work.\nQ25. List the six components of a Bitcoin block header.\nAnswer: The six components are: version, previous block hash, Merkle root, timestamp, difficulty target (bits),\nand nonce.\nQ27. Define Merkle Tree.\nAnswer: A Merkle Tree is a hash-based tree structure in which transaction hashes are combined pairwise until a\nsingle hash, called the Merkle root, is produced.\nQ29. Define distributed consensus.\nAnswer: Distributed consensus is the process by which nodes in a distributed network agree on a common valid\nstate or on which transactions and blocks should be accepted.\nQ31. Define Proof of Work (PoW).\nAnswer: Proof of Work is a consensus mechanism in which miners perform computational work to find a block\nhash that meets a specified difficulty target.\nQ35. Define Proof of Stake (PoS).\nAnswer: Proof of Stake is a consensus mechanism in which validators are selected to propose or validate blocks\nbased on stake they lock in the network, subject to protocol rules.",
+          "metadata": {
+            "filename": "bct2marks.pdf",
+            "page_number": 2,
+            "document_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b"
+          }
+        },
+        {
+          "chunk_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b:f1988cf8d8fa_5_0",
+          "text": "22EBAD53 – Blockchain Technologies | Important 2-Mark Q&A\nPage 5\nUNIT V – BLOCKCHAIN APPLICATIONS\nAnswer each in approximately 2–4 clear points or sentences, as appropriate.\nQ81. Define Blockchain-based electronic governance (E-Governance).\nAnswer: Blockchain-based E-Governance uses distributed-ledger technology to record, verify and manage\ngovernment services and records with improved traceability and transparency.\nQ83. State the role of Blockchain in digital identity management.\nAnswer: Blockchain can maintain tamper-evident identity references and verification records, allowing\nauthorized parties to verify credentials while users retain controlled access to identity information.\nQ84. Define Blockchain-based electronic voting (E-Voting).\nAnswer: Blockchain-based E-Voting is an electronic voting approach that records vote-related transactions on a\nBlockchain to support auditability, integrity and transparent counting.\nQ87. Define supply chain management in the context of Blockchain.\nAnswer: It is the use of a shared Blockchain ledger to record and track the movement of goods, materials and\nrelated information among suppliers, manufacturers, distributors and customers.\nQ88. List the benefits of Blockchain in supply chain management.\nAnswer: Benefits include end-to-end traceability, improved transparency, tamper-evident records, easier product\nauthentication, better coordination and faster identification of supply-chain issues.\nQ93. State the significance of Blockchain in educational certificate verification.\nAnswer: Blockchain can store certificate hashes or credential records so institutions and employers can verify\nauthenticity and detect altered or fraudulent certificates.\nQ94. List the advantages of Blockchain in land registration systems.\nAnswer: Advantages include tamper-evident ownership records, transparent transaction history, easier\nverification, improved traceability and reduced opportunities for unauthorized record alteration.",
+          "metadata": {
+            "filename": "bct2marks.pdf",
+            "page_number": 5,
+            "document_id": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b"
+          }
+        }
+      ],
+      "document_sha256": "6cdcc9a6db630d2cc21b61ac3f989e727ed09da6edcfbe33260d87770a7e3d7b",
+      "review_rubric": [
+        "Check required facts and missing parts independently.",
+        "Every factual statement must cite its supporting passage; a valid tag alone is insufficient.",
+        "Do not pass an answer that invents facts or omits supported parts."
+      ]
+    },
+    {
+      "id": "ENG-01",
+      "subject": "english",
+      "question": "For the shadowing drill, how long is the clip, how far behind should the learner speak, and how many times is it repeated?",
+      "required_facts": [
+        {
+          "id": "shadowing",
+          "description": "One-minute clip; speak 1-2 words behind; repeat three times.",
+          "supporting_chunk_ids": [
+            "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_6_0"
+          ],
+          "source_quote": "She speaks along 1-2 words behind the speaker, matching speed, rhythm, and stress. Repeat the same clip 3 times; each round she should sound closer to the original."
+        },
+        {
+          "id": "duration",
+          "description": "A one-minute interview-answer clip is used.",
+          "supporting_chunk_ids": [
+            "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_6_0"
+          ],
+          "source_quote": "Play a 1-minute clip of a clear interview answer"
+        }
+      ],
+      "evidence": [
+        {
+          "chunk_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_1_0",
+          "text": "7-Day One-on-One English Fluency &\nInterview Training\nTeacher's Guide: schedule, questions, model answers, and homework\n1. Programme Goals\nBy Day 7 your student should be able to:\n1. Speak in smooth, connected phrases with fewer hesitations and no panic-stutters.\n2. Choose precise, meaningful words instead of vague ones ('good', 'very nice', 'thing').\n3. Answer the 12 most common interview questions with structure and confidence.\n4. Recover calmly when she forgets a word or is asked something unexpected.\nLevel assumed: she understands and speaks English already. So the work is polish,\nprecision, and automaticity, not basic grammar.\n2. Why Learners Stutter or Hesitate (and What Fixes It)\nBridge phrases (teach on Day 1, use every day):\n'That's a great question. Let me think for a moment.'\n'What I would say is...'\n'The way I see it...'\n'If I understand correctly, you're asking about...'\nCause\nFix used in this course\nSearching for single words mid-sentence\nTeach chunks (ready-made phrases), not\nisolated words\nTranslating from her first language in her\nhead\nDaily 'think aloud in English' drills and speed\nrounds\nFear of mistakes\nCorrect only 3-4 key errors after she finishes\nspeaking, never mid-sentence\nRushing\nTeach thought groups: speak in short phrases\nwith planned pauses\nBlanking under pressure\nTeach bridge phrases that buy 3 seconds of\nthinking time\n7-Day One-on-One English Fluency & Interview Training\nPage 1 of 12",
+          "metadata": {
+            "filename": "keerthiEnglishclass.pdf",
+            "page_number": 1,
+            "document_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8"
+          }
+        },
+        {
+          "chunk_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_11_0",
+          "text": "5. Fluency Drill Menu (use throughout)\n6. Error Log (keep daily)\nAt the end of each class, write her top 3-4 errors in this format:\nStart each class by reviewing the previous day's log. Repeated errors should be drilled for\ntwo minutes at the start of class.\n7. Answer Quality Checklist (rate her 1-5 each day)\nDrill\nHow\nWhy it works\nShadowing\nSpeak along with a native clip, a little\nbehind\nTrains rhythm, speed, and\nstress\n60-second talk\nPrepare 1 min, speak 1 min non-stop\nBuilds sustained speech\nSpeed round\n10 questions, 20 sec each\nBuilds automatic responses\nThought-group\nreading\nRead with slash marks for pauses\nTeaches natural phrasing\nRetell shorter\nTell a story, then repeat it 20%\nshorter\nForces precise words\nRecord and replay\nRecord, listen, count hesitations\nShe hears her own progress\nTongue-twisters\nSlow then fast\nClear articulation\nDate\nWhat she said\nCorrect version\nType (grammar / word /\npronunciation)\nDay\n1\n'I am having 2 years\nexperience'\n'I have two years of\nexperience.'\ngrammar\nSkill\n1\n2\n3\n4\n5\nSmooth delivery (few hesitations)\nWord choice (precise, meaningful)\nStructure (clear beginning, middle, end)\nGrammar accuracy\nPronunciation and clarity\n7-Day One-on-One English Fluency & Interview Training\nPage 11 of 12",
+          "metadata": {
+            "filename": "keerthiEnglishclass.pdf",
+            "page_number": 11,
+            "document_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8"
+          }
+        },
+        {
+          "chunk_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_6_0",
+          "text": "'One of my greatest strengths is my ability to stay composed under pressure. For\nexample, during my final exams I was also managing a project, and I created a daily\nschedule that let me complete both on time. That helps me stay calm and deliver\ngood work even in demanding situations.'\nModel answer: weakness (Weakness + Action + Progress):\n'In the past, I hesitated to speak up in groups because I worried about making\nmistakes. To work on this, I've been practising speaking daily and recording myself,\nand I've noticed real improvement in my confidence.'\nTeaching tip: explain that a good weakness is real but not fatal to the job, and always ends\nwith what she is doing about it. Avoid cliches like 'I work too hard'.\nFluency drill: Shadowing. Play a 1-minute clip of a clear interview answer (many examples\nexist on YouTube). She speaks along 1-2 words behind the speaker, matching speed,\nrhythm, and stress. Repeat the same clip 3 times; each round she should sound closer to\nthe original.\nHomework:\n1. Write and record: 2 strengths with proof, 1 weakness with action.\n2. Shadow a 1-minute interview clip for 10 minutes and note 5 new phrases.\n3. Quiz herself on the 10 words using flashcards.\nDay 4: Experience and Achievements (the STAR Method)\nFocus: telling a clear story about her past using a fixed structure, so her answers never\nwander.\nSTAR structure:\nSituation: the context (1 sentence)\nTask: what you had to do (1 sentence)\nAction: what you did (2-3 sentences, the main part)\nResult: the outcome, ideally with a number or clear result (1 sentence)\nVocabulary (10, action verbs): coordinated, initiated, organised, resolved, streamlined,\nled, achieved, improved, delivered, implemented.\nLinking",
+          "metadata": {
+            "filename": "keerthiEnglishclass.pdf",
+            "page_number": 6,
+            "document_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8"
+          }
+        }
+      ],
+      "document_sha256": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8",
+      "review_rubric": [
+        "Check required facts and missing parts independently.",
+        "Every factual statement must cite its supporting passage; a valid tag alone is insufficient.",
+        "Do not pass an answer that invents facts or omits supported parts."
+      ]
+    },
+    {
+      "id": "ENG-02",
+      "subject": "english",
+      "question": "What does STAR stand for, and how long should the Action section be?",
+      "required_facts": [
+        {
+          "id": "star",
+          "description": "Situation, Task, Action, Result; Action is 2-3 sentences and the main part.",
+          "supporting_chunk_ids": [
+            "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_6_0"
+          ],
+          "source_quote": "Action: what you did (2-3 sentences, the main part)"
+        },
+        {
+          "id": "situation",
+          "description": "Situation gives the context.",
+          "supporting_chunk_ids": [
+            "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_6_0"
+          ],
+          "source_quote": "Situation: the context (1 sentence)"
+        },
+        {
+          "id": "task",
+          "description": "Task describes what you had to do.",
+          "supporting_chunk_ids": [
+            "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_6_0"
+          ],
+          "source_quote": "Task: what you had to do (1 sentence)"
+        },
+        {
+          "id": "result",
+          "description": "Result gives the outcome.",
+          "supporting_chunk_ids": [
+            "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_6_0"
+          ],
+          "source_quote": "Result: the outcome, ideally with a number or clear result (1 sentence)"
+        }
+      ],
+      "evidence": [
+        {
+          "chunk_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_11_0",
+          "text": "5. Fluency Drill Menu (use throughout)\n6. Error Log (keep daily)\nAt the end of each class, write her top 3-4 errors in this format:\nStart each class by reviewing the previous day's log. Repeated errors should be drilled for\ntwo minutes at the start of class.\n7. Answer Quality Checklist (rate her 1-5 each day)\nDrill\nHow\nWhy it works\nShadowing\nSpeak along with a native clip, a little\nbehind\nTrains rhythm, speed, and\nstress\n60-second talk\nPrepare 1 min, speak 1 min non-stop\nBuilds sustained speech\nSpeed round\n10 questions, 20 sec each\nBuilds automatic responses\nThought-group\nreading\nRead with slash marks for pauses\nTeaches natural phrasing\nRetell shorter\nTell a story, then repeat it 20%\nshorter\nForces precise words\nRecord and replay\nRecord, listen, count hesitations\nShe hears her own progress\nTongue-twisters\nSlow then fast\nClear articulation\nDate\nWhat she said\nCorrect version\nType (grammar / word /\npronunciation)\nDay\n1\n'I am having 2 years\nexperience'\n'I have two years of\nexperience.'\ngrammar\nSkill\n1\n2\n3\n4\n5\nSmooth delivery (few hesitations)\nWord choice (precise, meaningful)\nStructure (clear beginning, middle, end)\nGrammar accuracy\nPronunciation and clarity\n7-Day One-on-One English Fluency & Interview Training\nPage 11 of 12",
+          "metadata": {
+            "filename": "keerthiEnglishclass.pdf",
+            "page_number": 11,
+            "document_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8"
+          }
+        },
+        {
+          "chunk_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_6_0",
+          "text": "'One of my greatest strengths is my ability to stay composed under pressure. For\nexample, during my final exams I was also managing a project, and I created a daily\nschedule that let me complete both on time. That helps me stay calm and deliver\ngood work even in demanding situations.'\nModel answer: weakness (Weakness + Action + Progress):\n'In the past, I hesitated to speak up in groups because I worried about making\nmistakes. To work on this, I've been practising speaking daily and recording myself,\nand I've noticed real improvement in my confidence.'\nTeaching tip: explain that a good weakness is real but not fatal to the job, and always ends\nwith what she is doing about it. Avoid cliches like 'I work too hard'.\nFluency drill: Shadowing. Play a 1-minute clip of a clear interview answer (many examples\nexist on YouTube). She speaks along 1-2 words behind the speaker, matching speed,\nrhythm, and stress. Repeat the same clip 3 times; each round she should sound closer to\nthe original.\nHomework:\n1. Write and record: 2 strengths with proof, 1 weakness with action.\n2. Shadow a 1-minute interview clip for 10 minutes and note 5 new phrases.\n3. Quiz herself on the 10 words using flashcards.\nDay 4: Experience and Achievements (the STAR Method)\nFocus: telling a clear story about her past using a fixed structure, so her answers never\nwander.\nSTAR structure:\nSituation: the context (1 sentence)\nTask: what you had to do (1 sentence)\nAction: what you did (2-3 sentences, the main part)\nResult: the outcome, ideally with a number or clear result (1 sentence)\nVocabulary (10, action verbs): coordinated, initiated, organised, resolved, streamlined,\nled, achieved, improved, delivered, implemented.\nLinking",
+          "metadata": {
+            "filename": "keerthiEnglishclass.pdf",
+            "page_number": 6,
+            "document_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8"
+          }
+        },
+        {
+          "chunk_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_1_0",
+          "text": "7-Day One-on-One English Fluency &\nInterview Training\nTeacher's Guide: schedule, questions, model answers, and homework\n1. Programme Goals\nBy Day 7 your student should be able to:\n1. Speak in smooth, connected phrases with fewer hesitations and no panic-stutters.\n2. Choose precise, meaningful words instead of vague ones ('good', 'very nice', 'thing').\n3. Answer the 12 most common interview questions with structure and confidence.\n4. Recover calmly when she forgets a word or is asked something unexpected.\nLevel assumed: she understands and speaks English already. So the work is polish,\nprecision, and automaticity, not basic grammar.\n2. Why Learners Stutter or Hesitate (and What Fixes It)\nBridge phrases (teach on Day 1, use every day):\n'That's a great question. Let me think for a moment.'\n'What I would say is...'\n'The way I see it...'\n'If I understand correctly, you're asking about...'\nCause\nFix used in this course\nSearching for single words mid-sentence\nTeach chunks (ready-made phrases), not\nisolated words\nTranslating from her first language in her\nhead\nDaily 'think aloud in English' drills and speed\nrounds\nFear of mistakes\nCorrect only 3-4 key errors after she finishes\nspeaking, never mid-sentence\nRushing\nTeach thought groups: speak in short phrases\nwith planned pauses\nBlanking under pressure\nTeach bridge phrases that buy 3 seconds of\nthinking time\n7-Day One-on-One English Fluency & Interview Training\nPage 1 of 12",
+          "metadata": {
+            "filename": "keerthiEnglishclass.pdf",
+            "page_number": 1,
+            "document_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8"
+          }
+        }
+      ],
+      "document_sha256": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8",
+      "review_rubric": [
+        "Check required facts and missing parts independently.",
+        "Every factual statement must cite its supporting passage; a valid tag alone is insufficient.",
+        "Do not pass an answer that invents facts or omits supported parts."
+      ]
+    },
+    {
+      "id": "ENG-03",
+      "subject": "english",
+      "question": "How many errors should the daily log contain, and what should happen at the next class?",
+      "required_facts": [
+        {
+          "id": "errors",
+          "description": "Record the top 3-4 errors.",
+          "supporting_chunk_ids": [
+            "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_11_0"
+          ],
+          "source_quote": "At the end of each class, write her top 3-4 errors in this format:"
+        },
+        {
+          "id": "review",
+          "description": "Review the previous day's log and drill repeated errors for two minutes.",
+          "supporting_chunk_ids": [
+            "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_11_0"
+          ],
+          "source_quote": "Start each class by reviewing the previous day's log. Repeated errors should be drilled for two minutes at the start of class."
+        }
+      ],
+      "evidence": [
+        {
+          "chunk_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_6_0",
+          "text": "'One of my greatest strengths is my ability to stay composed under pressure. For\nexample, during my final exams I was also managing a project, and I created a daily\nschedule that let me complete both on time. That helps me stay calm and deliver\ngood work even in demanding situations.'\nModel answer: weakness (Weakness + Action + Progress):\n'In the past, I hesitated to speak up in groups because I worried about making\nmistakes. To work on this, I've been practising speaking daily and recording myself,\nand I've noticed real improvement in my confidence.'\nTeaching tip: explain that a good weakness is real but not fatal to the job, and always ends\nwith what she is doing about it. Avoid cliches like 'I work too hard'.\nFluency drill: Shadowing. Play a 1-minute clip of a clear interview answer (many examples\nexist on YouTube). She speaks along 1-2 words behind the speaker, matching speed,\nrhythm, and stress. Repeat the same clip 3 times; each round she should sound closer to\nthe original.\nHomework:\n1. Write and record: 2 strengths with proof, 1 weakness with action.\n2. Shadow a 1-minute interview clip for 10 minutes and note 5 new phrases.\n3. Quiz herself on the 10 words using flashcards.\nDay 4: Experience and Achievements (the STAR Method)\nFocus: telling a clear story about her past using a fixed structure, so her answers never\nwander.\nSTAR structure:\nSituation: the context (1 sentence)\nTask: what you had to do (1 sentence)\nAction: what you did (2-3 sentences, the main part)\nResult: the outcome, ideally with a number or clear result (1 sentence)\nVocabulary (10, action verbs): coordinated, initiated, organised, resolved, streamlined,\nled, achieved, improved, delivered, implemented.\nLinking",
+          "metadata": {
+            "filename": "keerthiEnglishclass.pdf",
+            "page_number": 6,
+            "document_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8"
+          }
+        },
+        {
+          "chunk_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_1_0",
+          "text": "7-Day One-on-One English Fluency &\nInterview Training\nTeacher's Guide: schedule, questions, model answers, and homework\n1. Programme Goals\nBy Day 7 your student should be able to:\n1. Speak in smooth, connected phrases with fewer hesitations and no panic-stutters.\n2. Choose precise, meaningful words instead of vague ones ('good', 'very nice', 'thing').\n3. Answer the 12 most common interview questions with structure and confidence.\n4. Recover calmly when she forgets a word or is asked something unexpected.\nLevel assumed: she understands and speaks English already. So the work is polish,\nprecision, and automaticity, not basic grammar.\n2. Why Learners Stutter or Hesitate (and What Fixes It)\nBridge phrases (teach on Day 1, use every day):\n'That's a great question. Let me think for a moment.'\n'What I would say is...'\n'The way I see it...'\n'If I understand correctly, you're asking about...'\nCause\nFix used in this course\nSearching for single words mid-sentence\nTeach chunks (ready-made phrases), not\nisolated words\nTranslating from her first language in her\nhead\nDaily 'think aloud in English' drills and speed\nrounds\nFear of mistakes\nCorrect only 3-4 key errors after she finishes\nspeaking, never mid-sentence\nRushing\nTeach thought groups: speak in short phrases\nwith planned pauses\nBlanking under pressure\nTeach bridge phrases that buy 3 seconds of\nthinking time\n7-Day One-on-One English Fluency & Interview Training\nPage 1 of 12",
+          "metadata": {
+            "filename": "keerthiEnglishclass.pdf",
+            "page_number": 1,
+            "document_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8"
+          }
+        },
+        {
+          "chunk_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_11_0",
+          "text": "5. Fluency Drill Menu (use throughout)\n6. Error Log (keep daily)\nAt the end of each class, write her top 3-4 errors in this format:\nStart each class by reviewing the previous day's log. Repeated errors should be drilled for\ntwo minutes at the start of class.\n7. Answer Quality Checklist (rate her 1-5 each day)\nDrill\nHow\nWhy it works\nShadowing\nSpeak along with a native clip, a little\nbehind\nTrains rhythm, speed, and\nstress\n60-second talk\nPrepare 1 min, speak 1 min non-stop\nBuilds sustained speech\nSpeed round\n10 questions, 20 sec each\nBuilds automatic responses\nThought-group\nreading\nRead with slash marks for pauses\nTeaches natural phrasing\nRetell shorter\nTell a story, then repeat it 20%\nshorter\nForces precise words\nRecord and replay\nRecord, listen, count hesitations\nShe hears her own progress\nTongue-twisters\nSlow then fast\nClear articulation\nDate\nWhat she said\nCorrect version\nType (grammar / word /\npronunciation)\nDay\n1\n'I am having 2 years\nexperience'\n'I have two years of\nexperience.'\ngrammar\nSkill\n1\n2\n3\n4\n5\nSmooth delivery (few hesitations)\nWord choice (precise, meaningful)\nStructure (clear beginning, middle, end)\nGrammar accuracy\nPronunciation and clarity\n7-Day One-on-One English Fluency & Interview Training\nPage 11 of 12",
+          "metadata": {
+            "filename": "keerthiEnglishclass.pdf",
+            "page_number": 11,
+            "document_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8"
+          }
+        }
+      ],
+      "document_sha256": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8",
+      "review_rubric": [
+        "Check required facts and missing parts independently.",
+        "Every factual statement must cite its supporting passage; a valid tag alone is insufficient.",
+        "Do not pass an answer that invents facts or omits supported parts."
+      ]
+    },
+    {
+      "id": "ENG-04",
+      "subject": "english",
+      "question": "What exact MRI vocal-tract resonance settings are prescribed for pronunciation correction?",
+      "missing": [
+        "MRI vocal-tract resonance settings"
+      ],
+      "abstain": true,
+      "required_facts": [],
+      "evidence": [
+        {
+          "chunk_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_11_0",
+          "text": "5. Fluency Drill Menu (use throughout)\n6. Error Log (keep daily)\nAt the end of each class, write her top 3-4 errors in this format:\nStart each class by reviewing the previous day's log. Repeated errors should be drilled for\ntwo minutes at the start of class.\n7. Answer Quality Checklist (rate her 1-5 each day)\nDrill\nHow\nWhy it works\nShadowing\nSpeak along with a native clip, a little\nbehind\nTrains rhythm, speed, and\nstress\n60-second talk\nPrepare 1 min, speak 1 min non-stop\nBuilds sustained speech\nSpeed round\n10 questions, 20 sec each\nBuilds automatic responses\nThought-group\nreading\nRead with slash marks for pauses\nTeaches natural phrasing\nRetell shorter\nTell a story, then repeat it 20%\nshorter\nForces precise words\nRecord and replay\nRecord, listen, count hesitations\nShe hears her own progress\nTongue-twisters\nSlow then fast\nClear articulation\nDate\nWhat she said\nCorrect version\nType (grammar / word /\npronunciation)\nDay\n1\n'I am having 2 years\nexperience'\n'I have two years of\nexperience.'\ngrammar\nSkill\n1\n2\n3\n4\n5\nSmooth delivery (few hesitations)\nWord choice (precise, meaningful)\nStructure (clear beginning, middle, end)\nGrammar accuracy\nPronunciation and clarity\n7-Day One-on-One English Fluency & Interview Training\nPage 11 of 12",
+          "metadata": {
+            "filename": "keerthiEnglishclass.pdf",
+            "page_number": 11,
+            "document_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8"
+          }
+        },
+        {
+          "chunk_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_6_0",
+          "text": "'One of my greatest strengths is my ability to stay composed under pressure. For\nexample, during my final exams I was also managing a project, and I created a daily\nschedule that let me complete both on time. That helps me stay calm and deliver\ngood work even in demanding situations.'\nModel answer: weakness (Weakness + Action + Progress):\n'In the past, I hesitated to speak up in groups because I worried about making\nmistakes. To work on this, I've been practising speaking daily and recording myself,\nand I've noticed real improvement in my confidence.'\nTeaching tip: explain that a good weakness is real but not fatal to the job, and always ends\nwith what she is doing about it. Avoid cliches like 'I work too hard'.\nFluency drill: Shadowing. Play a 1-minute clip of a clear interview answer (many examples\nexist on YouTube). She speaks along 1-2 words behind the speaker, matching speed,\nrhythm, and stress. Repeat the same clip 3 times; each round she should sound closer to\nthe original.\nHomework:\n1. Write and record: 2 strengths with proof, 1 weakness with action.\n2. Shadow a 1-minute interview clip for 10 minutes and note 5 new phrases.\n3. Quiz herself on the 10 words using flashcards.\nDay 4: Experience and Achievements (the STAR Method)\nFocus: telling a clear story about her past using a fixed structure, so her answers never\nwander.\nSTAR structure:\nSituation: the context (1 sentence)\nTask: what you had to do (1 sentence)\nAction: what you did (2-3 sentences, the main part)\nResult: the outcome, ideally with a number or clear result (1 sentence)\nVocabulary (10, action verbs): coordinated, initiated, organised, resolved, streamlined,\nled, achieved, improved, delivered, implemented.\nLinking",
+          "metadata": {
+            "filename": "keerthiEnglishclass.pdf",
+            "page_number": 6,
+            "document_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8"
+          }
+        },
+        {
+          "chunk_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8:0b0f02fdd24a_1_0",
+          "text": "7-Day One-on-One English Fluency &\nInterview Training\nTeacher's Guide: schedule, questions, model answers, and homework\n1. Programme Goals\nBy Day 7 your student should be able to:\n1. Speak in smooth, connected phrases with fewer hesitations and no panic-stutters.\n2. Choose precise, meaningful words instead of vague ones ('good', 'very nice', 'thing').\n3. Answer the 12 most common interview questions with structure and confidence.\n4. Recover calmly when she forgets a word or is asked something unexpected.\nLevel assumed: she understands and speaks English already. So the work is polish,\nprecision, and automaticity, not basic grammar.\n2. Why Learners Stutter or Hesitate (and What Fixes It)\nBridge phrases (teach on Day 1, use every day):\n'That's a great question. Let me think for a moment.'\n'What I would say is...'\n'The way I see it...'\n'If I understand correctly, you're asking about...'\nCause\nFix used in this course\nSearching for single words mid-sentence\nTeach chunks (ready-made phrases), not\nisolated words\nTranslating from her first language in her\nhead\nDaily 'think aloud in English' drills and speed\nrounds\nFear of mistakes\nCorrect only 3-4 key errors after she finishes\nspeaking, never mid-sentence\nRushing\nTeach thought groups: speak in short phrases\nwith planned pauses\nBlanking under pressure\nTeach bridge phrases that buy 3 seconds of\nthinking time\n7-Day One-on-One English Fluency & Interview Training\nPage 1 of 12",
+          "metadata": {
+            "filename": "keerthiEnglishclass.pdf",
+            "page_number": 1,
+            "document_id": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8"
+          }
+        }
+      ],
+      "document_sha256": "e33c249cfaaf3b7f2e6199a9bca98eb0602f5f424a9556fbd18ecdbae718dcf8",
+      "review_rubric": [
+        "Check required facts and missing parts independently.",
+        "Every factual statement must cite its supporting passage; a valid tag alone is insufficient.",
+        "Do not pass an answer that invents facts or omits supported parts."
+      ]
+    },
+    {
+      "id": "GRAM-01",
+      "subject": "grammar",
+      "question": "What kinds of things do nouns name?",
+      "required_facts": [
+        {
+          "id": "noun",
+          "description": "People, places, things and ideas.",
+          "supporting_chunk_ids": [
+            "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157:72ed213f558c_11_0"
+          ],
+          "source_quote": "Driver names a person. Nouns also name places, things and ideas."
+        }
+      ],
+      "evidence": [
+        {
+          "chunk_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157:72ed213f558c_13_0",
+          "text": "TOPIC 2 / GRAMMAR ESSENTIALS\n2.2 Tenses and aspect\nTime tells us when something happens. Aspect shows how we view it.\nA simple form can name a habit or event. A continuous form shows it in progress.\nA perfect form looks back from a reference point. The point may be now, then or later.\n01 Present simple\nI walk to class every day.\nUse the base verb for a habit; add -s with he, she or it.\n02 Present continuous\nI am walking to class now.\nAm, is or are plus an -ing form shows an action in progress.\n03 Present perfect\nI have lost my key, so I can’t open the door.\nHave or has plus a past participle links an earlier event to now.\n04 Past simple\nWe moved here in May.\nA past form reports a completed event at a finished time.\n05 Past continuous\nI was reading when you called.\nWas or were plus an -ing form sets the background for another event.\nCOMPLETE ENGLISH LEARNING GUIDE\n13",
+          "metadata": {
+            "filename": "grammer&Vocaularykeerthi.pdf",
+            "page_number": 13,
+            "document_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157"
+          }
+        },
+        {
+          "chunk_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157:72ed213f558c_1_0",
+          "text": "ENGLISH FOR EVERYDAY CONVERSATION\nComplete English\nLearning Guide\nFrom a first sentence to a conversation\nA beginner-to-intermediate workbook for speaking, listening, reading and\nwriting in daily life and at work.\nHow to use this guide\nStart with a worked example. Say it aloud, change one detail, then try it without looking. A\npartner or teacher can read the listening scripts while you keep the page covered.\nCOMPLETE ENGLISH LEARNING GUIDE\n1",
+          "metadata": {
+            "filename": "grammer&Vocaularykeerthi.pdf",
+            "page_number": 1,
+            "document_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157"
+          }
+        },
+        {
+          "chunk_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157:72ed213f558c_11_0",
+          "text": "TOPIC 2 / GRAMMAR ESSENTIALS\n2.1 Parts of speech\nWords do different jobs inside a sentence.\nFind the action or state first, then ask who or what it concerns.\nA word’s job can change when you put it in a new sentence.\n01 Noun\nThe driver waved.\nDriver names a person. Nouns also name places, things and ideas.\n02 Pronoun\nLeena arrived. She waved.\nShe stands for Leena and avoids repeating her name.\n03 Verb\nThe soup smells good.\nSmells describes a state here. Verbs can also describe actions.\n04 Adjective\nWe need a quiet room.\nQuiet describes the noun room.\n05 Adverb\nPlease speak slowly.\nSlowly tells us how to speak.\nCOMPLETE ENGLISH LEARNING GUIDE\n11",
+          "metadata": {
+            "filename": "grammer&Vocaularykeerthi.pdf",
+            "page_number": 11,
+            "document_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157"
+          }
+        }
+      ],
+      "document_sha256": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157",
+      "review_rubric": [
+        "Check required facts and missing parts independently.",
+        "Every factual statement must cite its supporting passage; a valid tag alone is insufficient.",
+        "Do not pass an answer that invents facts or omits supported parts."
+      ]
+    },
+    {
+      "id": "GRAM-02",
+      "subject": "grammar",
+      "question": "In the guide's examples, what does quiet describe, and what does slowly tell us?",
+      "required_facts": [
+        {
+          "id": "quiet",
+          "description": "Quiet describes the noun room.",
+          "supporting_chunk_ids": [
+            "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157:72ed213f558c_11_0"
+          ],
+          "source_quote": "Quiet describes the noun room."
+        },
+        {
+          "id": "slowly",
+          "description": "Slowly tells how to speak.",
+          "supporting_chunk_ids": [
+            "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157:72ed213f558c_11_0"
+          ],
+          "source_quote": "Slowly tells us how to speak."
+        }
+      ],
+      "evidence": [
+        {
+          "chunk_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157:72ed213f558c_1_0",
+          "text": "ENGLISH FOR EVERYDAY CONVERSATION\nComplete English\nLearning Guide\nFrom a first sentence to a conversation\nA beginner-to-intermediate workbook for speaking, listening, reading and\nwriting in daily life and at work.\nHow to use this guide\nStart with a worked example. Say it aloud, change one detail, then try it without looking. A\npartner or teacher can read the listening scripts while you keep the page covered.\nCOMPLETE ENGLISH LEARNING GUIDE\n1",
+          "metadata": {
+            "filename": "grammer&Vocaularykeerthi.pdf",
+            "page_number": 1,
+            "document_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157"
+          }
+        },
+        {
+          "chunk_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157:72ed213f558c_13_0",
+          "text": "TOPIC 2 / GRAMMAR ESSENTIALS\n2.2 Tenses and aspect\nTime tells us when something happens. Aspect shows how we view it.\nA simple form can name a habit or event. A continuous form shows it in progress.\nA perfect form looks back from a reference point. The point may be now, then or later.\n01 Present simple\nI walk to class every day.\nUse the base verb for a habit; add -s with he, she or it.\n02 Present continuous\nI am walking to class now.\nAm, is or are plus an -ing form shows an action in progress.\n03 Present perfect\nI have lost my key, so I can’t open the door.\nHave or has plus a past participle links an earlier event to now.\n04 Past simple\nWe moved here in May.\nA past form reports a completed event at a finished time.\n05 Past continuous\nI was reading when you called.\nWas or were plus an -ing form sets the background for another event.\nCOMPLETE ENGLISH LEARNING GUIDE\n13",
+          "metadata": {
+            "filename": "grammer&Vocaularykeerthi.pdf",
+            "page_number": 13,
+            "document_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157"
+          }
+        },
+        {
+          "chunk_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157:72ed213f558c_11_0",
+          "text": "TOPIC 2 / GRAMMAR ESSENTIALS\n2.1 Parts of speech\nWords do different jobs inside a sentence.\nFind the action or state first, then ask who or what it concerns.\nA word’s job can change when you put it in a new sentence.\n01 Noun\nThe driver waved.\nDriver names a person. Nouns also name places, things and ideas.\n02 Pronoun\nLeena arrived. She waved.\nShe stands for Leena and avoids repeating her name.\n03 Verb\nThe soup smells good.\nSmells describes a state here. Verbs can also describe actions.\n04 Adjective\nWe need a quiet room.\nQuiet describes the noun room.\n05 Adverb\nPlease speak slowly.\nSlowly tells us how to speak.\nCOMPLETE ENGLISH LEARNING GUIDE\n11",
+          "metadata": {
+            "filename": "grammer&Vocaularykeerthi.pdf",
+            "page_number": 11,
+            "document_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157"
+          }
+        }
+      ],
+      "document_sha256": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157",
+      "review_rubric": [
+        "Check required facts and missing parts independently.",
+        "Every factual statement must cite its supporting passage; a valid tag alone is insufficient.",
+        "Do not pass an answer that invents facts or omits supported parts."
+      ]
+    },
+    {
+      "id": "GRAM-03",
+      "subject": "grammar",
+      "question": "How is the present perfect formed, and what time relationship does it express?",
+      "required_facts": [
+        {
+          "id": "perfect",
+          "description": "Have/has plus past participle; connects an earlier event to now.",
+          "supporting_chunk_ids": [
+            "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157:72ed213f558c_13_0"
+          ],
+          "source_quote": "Have or has plus a past participle links an earlier event to now."
+        }
+      ],
+      "evidence": [
+        {
+          "chunk_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157:72ed213f558c_11_0",
+          "text": "TOPIC 2 / GRAMMAR ESSENTIALS\n2.1 Parts of speech\nWords do different jobs inside a sentence.\nFind the action or state first, then ask who or what it concerns.\nA word’s job can change when you put it in a new sentence.\n01 Noun\nThe driver waved.\nDriver names a person. Nouns also name places, things and ideas.\n02 Pronoun\nLeena arrived. She waved.\nShe stands for Leena and avoids repeating her name.\n03 Verb\nThe soup smells good.\nSmells describes a state here. Verbs can also describe actions.\n04 Adjective\nWe need a quiet room.\nQuiet describes the noun room.\n05 Adverb\nPlease speak slowly.\nSlowly tells us how to speak.\nCOMPLETE ENGLISH LEARNING GUIDE\n11",
+          "metadata": {
+            "filename": "grammer&Vocaularykeerthi.pdf",
+            "page_number": 11,
+            "document_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157"
+          }
+        },
+        {
+          "chunk_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157:72ed213f558c_13_0",
+          "text": "TOPIC 2 / GRAMMAR ESSENTIALS\n2.2 Tenses and aspect\nTime tells us when something happens. Aspect shows how we view it.\nA simple form can name a habit or event. A continuous form shows it in progress.\nA perfect form looks back from a reference point. The point may be now, then or later.\n01 Present simple\nI walk to class every day.\nUse the base verb for a habit; add -s with he, she or it.\n02 Present continuous\nI am walking to class now.\nAm, is or are plus an -ing form shows an action in progress.\n03 Present perfect\nI have lost my key, so I can’t open the door.\nHave or has plus a past participle links an earlier event to now.\n04 Past simple\nWe moved here in May.\nA past form reports a completed event at a finished time.\n05 Past continuous\nI was reading when you called.\nWas or were plus an -ing form sets the background for another event.\nCOMPLETE ENGLISH LEARNING GUIDE\n13",
+          "metadata": {
+            "filename": "grammer&Vocaularykeerthi.pdf",
+            "page_number": 13,
+            "document_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157"
+          }
+        },
+        {
+          "chunk_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157:72ed213f558c_1_0",
+          "text": "ENGLISH FOR EVERYDAY CONVERSATION\nComplete English\nLearning Guide\nFrom a first sentence to a conversation\nA beginner-to-intermediate workbook for speaking, listening, reading and\nwriting in daily life and at work.\nHow to use this guide\nStart with a worked example. Say it aloud, change one detail, then try it without looking. A\npartner or teacher can read the listening scripts while you keep the page covered.\nCOMPLETE ENGLISH LEARNING GUIDE\n1",
+          "metadata": {
+            "filename": "grammer&Vocaularykeerthi.pdf",
+            "page_number": 1,
+            "document_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157"
+          }
+        }
+      ],
+      "document_sha256": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157",
+      "review_rubric": [
+        "Check required facts and missing parts independently.",
+        "Every factual statement must cite its supporting passage; a valid tag alone is insufficient.",
+        "Do not pass an answer that invents facts or omits supported parts."
+      ]
+    },
+    {
+      "id": "GRAM-04",
+      "subject": "grammar",
+      "question": "What exact TOEFL score does this guide guarantee?",
+      "missing": [
+        "Guaranteed TOEFL score"
+      ],
+      "abstain": true,
+      "required_facts": [],
+      "evidence": [
+        {
+          "chunk_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157:72ed213f558c_1_0",
+          "text": "ENGLISH FOR EVERYDAY CONVERSATION\nComplete English\nLearning Guide\nFrom a first sentence to a conversation\nA beginner-to-intermediate workbook for speaking, listening, reading and\nwriting in daily life and at work.\nHow to use this guide\nStart with a worked example. Say it aloud, change one detail, then try it without looking. A\npartner or teacher can read the listening scripts while you keep the page covered.\nCOMPLETE ENGLISH LEARNING GUIDE\n1",
+          "metadata": {
+            "filename": "grammer&Vocaularykeerthi.pdf",
+            "page_number": 1,
+            "document_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157"
+          }
+        },
+        {
+          "chunk_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157:72ed213f558c_11_0",
+          "text": "TOPIC 2 / GRAMMAR ESSENTIALS\n2.1 Parts of speech\nWords do different jobs inside a sentence.\nFind the action or state first, then ask who or what it concerns.\nA word’s job can change when you put it in a new sentence.\n01 Noun\nThe driver waved.\nDriver names a person. Nouns also name places, things and ideas.\n02 Pronoun\nLeena arrived. She waved.\nShe stands for Leena and avoids repeating her name.\n03 Verb\nThe soup smells good.\nSmells describes a state here. Verbs can also describe actions.\n04 Adjective\nWe need a quiet room.\nQuiet describes the noun room.\n05 Adverb\nPlease speak slowly.\nSlowly tells us how to speak.\nCOMPLETE ENGLISH LEARNING GUIDE\n11",
+          "metadata": {
+            "filename": "grammer&Vocaularykeerthi.pdf",
+            "page_number": 11,
+            "document_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157"
+          }
+        },
+        {
+          "chunk_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157:72ed213f558c_13_0",
+          "text": "TOPIC 2 / GRAMMAR ESSENTIALS\n2.2 Tenses and aspect\nTime tells us when something happens. Aspect shows how we view it.\nA simple form can name a habit or event. A continuous form shows it in progress.\nA perfect form looks back from a reference point. The point may be now, then or later.\n01 Present simple\nI walk to class every day.\nUse the base verb for a habit; add -s with he, she or it.\n02 Present continuous\nI am walking to class now.\nAm, is or are plus an -ing form shows an action in progress.\n03 Present perfect\nI have lost my key, so I can’t open the door.\nHave or has plus a past participle links an earlier event to now.\n04 Past simple\nWe moved here in May.\nA past form reports a completed event at a finished time.\n05 Past continuous\nI was reading when you called.\nWas or were plus an -ing form sets the background for another event.\nCOMPLETE ENGLISH LEARNING GUIDE\n13",
+          "metadata": {
+            "filename": "grammer&Vocaularykeerthi.pdf",
+            "page_number": 13,
+            "document_id": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157"
+          }
+        }
+      ],
+      "document_sha256": "333860c923bf7eba08eb33107410e987b0c9d47df1e34fcd6768c4f654c14157",
+      "review_rubric": [
+        "Check required facts and missing parts independently.",
+        "Every factual statement must cite its supporting passage; a valid tag alone is insufficient.",
+        "Do not pass an answer that invents facts or omits supported parts."
+      ]
+    }
+  ]
+}

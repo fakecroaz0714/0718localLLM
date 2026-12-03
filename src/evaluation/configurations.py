@@ -28,6 +28,53 @@ from enum import Enum
 from typing import Any, Optional, Union
 
 
+class ResidencyMode(str, Enum):
+    """Benchmark model residency lifecycle policy across configurations.
+
+    Modes:
+    - isolated_cold: Each configuration starts with unloaded reranker and NLI components,
+      retaining the production ``allow_reranker_cold_start=false`` policy. Note that under
+      ``isolated_cold``, adaptive configurations may legitimately record zero adaptive
+      rerank calls when cold-start policy blocks on-demand reranker loading.
+    - controlled_warm: Before measured questions, unload disabled components and preload
+      only the reranker and/or NLI verifier enabled by that configuration so adaptive
+      reranking can be exercised consistently without cold-start blocking.
+
+    Scope Note: Python process model residency is separate from external Ollama server
+    model residency (``keep_alive``) and OS/HuggingFace local disk caches.
+    """
+
+    ISOLATED_COLD = "isolated_cold"
+    CONTROLLED_WARM = "controlled_warm"
+
+
+def parse_residency_mode(residency_mode: Union[ResidencyMode, str, None]) -> ResidencyMode:
+    """Validate and coerce a benchmark residency mode value.
+
+    Args:
+        residency_mode: Enum value, mode string, or None (defaults to ISOLATED_COLD).
+
+    Returns:
+        Validated ResidencyMode enum value.
+
+    Raises:
+        ValueError: If residency_mode is not a recognized mode.
+    """
+    if residency_mode is None:
+        return ResidencyMode.ISOLATED_COLD
+    if isinstance(residency_mode, ResidencyMode):
+        return residency_mode
+    if isinstance(residency_mode, str):
+        try:
+            return ResidencyMode(residency_mode.strip().lower())
+        except ValueError as exc:
+            valid_modes = [m.value for m in ResidencyMode]
+            raise ValueError(
+                f"Unknown residency_mode '{residency_mode}'. Valid options are: {valid_modes}"
+            ) from exc
+    raise ValueError(f"residency_mode must be ResidencyMode or str, got {type(residency_mode).__name__}")
+
+
 class BenchmarkConfiguration(str, Enum):
     """Supported experimental configurations for Phase 7B.6B evaluation."""
 

@@ -114,6 +114,7 @@ class CrossEncoderReranker:
 
         self._model: Optional[Any] = None
         self._tokenizer: Optional[Any] = None
+        self.model_load_latency_ms: float = 0.0
 
     @property
     def is_loaded(self) -> bool:
@@ -152,10 +153,22 @@ class CrossEncoderReranker:
             if hasattr(self._model, "tokenizer"):
                 self._tokenizer = self._model.tokenizer
             duration = time.perf_counter() - start_time
+            self.model_load_latency_ms = duration * 1000.0
             logger.info(f"Successfully loaded '{self.model_name}' in {duration * 1000:.2f}ms.")
         except Exception as exc:
             logger.error(f"Failed to load CrossEncoder model '{self.model_name}': {exc}")
             raise RuntimeError(f"Could not load CrossEncoder model '{self.model_name}': {exc}") from exc
+
+    def ensure_loaded(self) -> float:
+        """Explicitly load the CrossEncoder model into memory if not already resident.
+
+        Returns:
+            Model load duration in milliseconds (0.0 if already resident).
+        """
+        if self.is_loaded:
+            return 0.0
+        self._load_model()
+        return self.model_load_latency_ms
 
     def _load_tokenizer(self) -> None:
         """Lazily load Hugging Face tokenizer instance for token length audits."""
@@ -198,11 +211,16 @@ class CrossEncoderReranker:
         )
 
     def unload_model(self) -> None:
-        """Release model weights and clear accelerator cache to free unified memory."""
+        """Release model weight references and reclaim freed allocator caches.
+
+        Note: Clearing cached accelerator buffers (``empty_cache()``) does not unload
+        live referenced Python objects; references must be dropped first.
+        """
         if self._model is not None or self._tokenizer is not None:
             logger.info(f"Releasing CrossEncoder model '{self.model_name}' from unified memory...")
             self._model = None
             self._tokenizer = None
+            self.model_load_latency_ms = 0.0
             gc.collect()
 
             if self.device.type == "mps" and hasattr(torch, "mps") and hasattr(torch.mps, "empty_cache"):
@@ -214,6 +232,8 @@ class CrossEncoderReranker:
                 torch.cuda.empty_cache()
 
             logger.info("CrossEncoder model successfully released.")
+        else:
+            self.model_load_latency_ms = 0.0
 
     def rerank(
         self,

@@ -16,8 +16,10 @@ import urllib.error
 import pytest
 
 from src.generation.generator import (
+    GenerationOutcome,
     GroundedGenerationResult,
     GroundedGenerator,
+    classify_generation_output,
 )
 from src.generation.llm_client import (
     OllamaClient,
@@ -653,3 +655,171 @@ def test_grounded_generator_truncation_handling_answer(sample_chunks: list[Hybri
     assert res.warning_or_error is not None
     assert "before natural completion" in res.warning_or_error
     assert res.answer.startswith("[Truncated Answer:")
+    assert res.outcome == GenerationOutcome.PARTIAL_FINAL
+
+
+def test_ollama_client_generate_bare_timeout_on_response_read() -> None:
+    """Bare TimeoutError raised during resp.read() must chain into OllamaTimeoutError."""
+    client = OllamaClient(timeout_seconds=60.0)
+    mock_resp = MagicMock()
+    mock_resp.status = 200
+    mock_resp.read.side_effect = TimeoutError("timed out")
+    mock_resp.__enter__.return_value = mock_resp
+
+    with patch("urllib.request.urlopen", return_value=mock_resp):
+        with pytest.raises(OllamaTimeoutError, match="timed out") as exc_info:
+            client.generate(prompt="Hello")
+    assert isinstance(exc_info.value.__cause__, TimeoutError)
+
+
+def test_ollama_client_timeout_error_direct_connect_and_list_models() -> None:
+    """Bare TimeoutError during urlopen() in generate() and resp.read()/urlopen() in list_models()."""
+    client = OllamaClient(timeout_seconds=15.0)
+    with patch("urllib.request.urlopen", side_effect=TimeoutError("connect timed out")):
+        with pytest.raises(OllamaTimeoutError) as gen_exc:
+            client.generate(prompt="Hello")
+    assert isinstance(gen_exc.value.__cause__, TimeoutError)
+
+    mock_resp = MagicMock()
+    mock_resp.status = 200
+    mock_resp.read.side_effect = TimeoutError("read timed out")
+    mock_resp.__enter__.return_value = mock_resp
+    with patch("urllib.request.urlopen", return_value=mock_resp):
+        with pytest.raises(OllamaTimeoutError) as list_exc:
+            client.list_models()
+    assert isinstance(list_exc.value.__cause__, TimeoutError)
+
+
+def test_grounded_generator_timeout_separates_fatal_error_from_warning(sample_chunks: list[HybridSearchResult]) -> None:
+    """OllamaTimeoutError must populate fatal_error and ERROR outcome while keeping nonfatal_warning None."""
+    mock_client = MagicMock(spec=OllamaClient)
+    mock_client.model_name = "qwen3:4b"
+    mock_client.max_tokens = 1024
+    mock_client.generate.side_effect = OllamaTimeoutError("Request to Ollama timed out after 60.0s: timed out")
+
+    generator = GroundedGenerator(llm_client=mock_client)
+    res = generator.generate_response(query="Explain consensus", retrieval_input=sample_chunks)
+
+    assert res.outcome == GenerationOutcome.ERROR
+    assert res.is_fatal_error is True
+    assert res.is_verifiable_answer is False
+    assert res.fatal_error is not None and "timed out" in res.fatal_error
+    assert res.nonfatal_warning is None
+    assert res.has_insufficient_evidence is False
+
+
+def test_completion_tokens_none_not_inferred_as_failure(sample_chunks: list[HybridSearchResult]) -> None:
+    """completion_tokens=None alone must not mark a valid response as failed."""
+    mock_client = MagicMock(spec=OllamaClient)
+    mock_client.model_name = "qwen3:4b"
+    mock_client.max_tokens = 1024
+    mock_client.generate.return_value = OllamaGenerationResponse(
+        response_text="Proof of Work relies on mining [S1].",
+        model_name="qwen3:4b",
+        prompt_tokens=100,
+        completion_tokens=None,
+        total_duration_ms=250.0,
+        load_duration_ms=0.0,
+        eval_duration_ms=240.0,
+        done=True,
+        done_reason="stop",
+    )
+
+    generator = GroundedGenerator(llm_client=mock_client)
+    res = generator.generate_response(query="What is PoW?", retrieval_input=sample_chunks)
+
+    assert res.outcome == GenerationOutcome.SUCCESS
+    assert res.is_fatal_error is False
+    assert res.is_verifiable_answer is True
+    assert res.fatal_error is None
+
+
+def test_partial_direct_answer_without_think_tags_not_reasoning_only(
+    sample_chunks: list[HybridSearchResult],
+) -> None:
+    """Missing </think> tags with done_reason='length' must not auto-classify direct answers as reasoning-only."""
+    mock_client = MagicMock(spec=OllamaClient)
+    mock_client.model_name = "qwen3:4b"
+    mock_client.max_tokens = 1024
+    mock_client.generate.return_value = OllamaGenerationResponse(
+        response_text="FAISS IndexFlatIP executes exact inner product search over normalized vectors [S1]. Additional",
+        model_name="qwen3:4b",
+        prompt_tokens=200,
+        completion_tokens=1024,
+        total_duration_ms=12000.0,
+        load_duration_ms=0.0,
+        eval_duration_ms=11800.0,
+        done=True,
+        done_reason="length",
+        has_think_tags=False,
+    )
+
+    generator = GroundedGenerator(llm_client=mock_client)
+    res = generator.generate_response(query="How does FAISS work?", retrieval_input=sample_chunks)
+
+    assert res.outcome == GenerationOutcome.PARTIAL_FINAL
+    assert res.is_truncated is True
+    assert res.done_reason == "length"
+    assert res.is_fatal_error is False
+    assert res.is_verifiable_answer is True
+    assert res.nonfatal_warning is not None
+    assert res.answer.startswith("[Truncated Answer:")
+
+
+def test_empty_and_uncertain_generation_outcomes(sample_chunks: list[HybridSearchResult]) -> None:
+    """Empty outputs and ambiguous CoT+header outputs must be separated and never promoted to usable final."""
+    mock_client = MagicMock(spec=OllamaClient)
+    mock_client.model_name = "qwen3:4b"
+    mock_client.max_tokens = 1024
+    generator = GroundedGenerator(llm_client=mock_client)
+
+    mock_client.generate.return_value = OllamaGenerationResponse(
+        response_text="   \n  ",
+        model_name="qwen3:4b",
+        prompt_tokens=50,
+        completion_tokens=0,
+        total_duration_ms=100.0,
+        load_duration_ms=0.0,
+        eval_duration_ms=50.0,
+        done=True,
+        done_reason="stop",
+    )
+    empty_res = generator.generate_response(query="Empty test?", retrieval_input=sample_chunks)
+    assert empty_res.outcome == GenerationOutcome.EMPTY_FINAL
+    assert empty_res.answer == ""
+    assert empty_res.is_fatal_error is False
+    assert empty_res.fatal_error is None
+    assert empty_res.nonfatal_warning is not None
+    assert empty_res.is_verifiable_answer is False
+
+    # Unclosed <think> raw payload must classify as REASONING_ONLY
+    cls_unclosed = classify_generation_output(
+        response_text="",
+        done_reason="length",
+        has_think_tags=False,
+        has_unclosed_think_tag=True,
+        thinking_text="Let's think step by step",
+        budget_tokens=1024,
+    )
+    assert cls_unclosed.outcome == GenerationOutcome.REASONING_ONLY
+
+    # Ambiguous CoT mixed with answer header must classify as UNCERTAIN (not usable SUCCESS)
+    mock_client.generate.return_value = OllamaGenerationResponse(
+        response_text=(
+            "Let me analyze the evidence carefully. In S1 it defines FAISS.\n\n"
+            "Final answer: FAISS performs search [S1]. Wait, let me double check"
+        ),
+        model_name="qwen3:4b",
+        prompt_tokens=200,
+        completion_tokens=1024,
+        total_duration_ms=10000.0,
+        load_duration_ms=0.0,
+        eval_duration_ms=9800.0,
+        done=True,
+        done_reason="length",
+        has_think_tags=False,
+    )
+    uncertain_res = generator.generate_response(query="Mixed output?", retrieval_input=sample_chunks)
+    assert uncertain_res.outcome == GenerationOutcome.UNCERTAIN
+    assert uncertain_res.is_classification_uncertain is True
+    assert uncertain_res.is_verifiable_answer is False

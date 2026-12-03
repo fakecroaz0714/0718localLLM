@@ -140,6 +140,8 @@ class RoutedRetrievalResult:
         rerank_latency_ms: Time spent in cross-encoder reranking in milliseconds.
         total_latency_ms: Total end-to-end routing and retrieval latency in milliseconds.
         model_load_latency_ms: Time spent cold-loading model weights in milliseconds (0.0 if already loaded).
+        reranking_requested: True when initial routing nominated HYBRID_RERANKED.
+        reranking_executed: True only when cross-encoder rerank() actually ran on candidates.
     """
 
     query: str
@@ -150,6 +152,8 @@ class RoutedRetrievalResult:
     rerank_latency_ms: float
     total_latency_ms: float
     model_load_latency_ms: float = 0.0
+    reranking_requested: bool = False
+    reranking_executed: bool = False
 
     @property
     def count(self) -> int:
@@ -173,6 +177,8 @@ class RoutedRetrievalResult:
             "retrieval_latency_ms": self.retrieval_latency_ms,
             "rerank_latency_ms": self.rerank_latency_ms,
             "model_load_latency_ms": self.model_load_latency_ms,
+            "reranking_requested": self.reranking_requested,
+            "reranking_executed": self.reranking_executed,
             "total_latency_ms": self.total_latency_ms,
             "count": self.count,
         }
@@ -621,6 +627,8 @@ class AdaptiveRetrievalRouter:
             )
 
         strategy = decision.selected_strategy
+        reranking_requested = decision.initial_strategy == RetrievalStrategy.HYBRID_RERANKED
+        reranking_executed = False
         retrieval_latency_ms = 0.0
         rerank_latency_ms = 0.0
         model_load_latency_ms = 0.0
@@ -654,6 +662,17 @@ class AdaptiveRetrievalRouter:
             # If reranker is unexpectedly None at execution time, fallback dynamically
             if self.reranker is None:
                 logger.warning("Strategy was HYBRID_RERANKED but no reranker is configured; executing HYBRID.")
+                strategy = RetrievalStrategy.HYBRID
+                fallback_msg = "Reranker component unavailable at execution time; downgraded to hybrid."
+                decision = RoutingDecision(
+                    selected_strategy=RetrievalStrategy.HYBRID,
+                    initial_strategy=decision.initial_strategy,
+                    is_fallback=True,
+                    fallback_reason=fallback_msg,
+                    reason=f"{decision.reason} [FALLBACK: {fallback_msg}]",
+                    query_features=decision.query_features,
+                    resource_snapshot=decision.resource_snapshot,
+                )
                 k = top_k if top_k is not None else self.hybrid_top_k
                 t0 = time.perf_counter()
                 results = self.hybrid_retriever.retrieve(query, final_top_k=k)
@@ -685,6 +704,7 @@ class AdaptiveRetrievalRouter:
                     t2 = time.perf_counter()
                     results = self.reranker.rerank(query=query, candidates=candidates, top_k=k_final)
                     rerank_latency_ms = (time.perf_counter() - t2) * 1000.0
+                    reranking_executed = True
                 else:
                     results = []
                     rerank_latency_ms = 0.0
@@ -705,5 +725,7 @@ class AdaptiveRetrievalRouter:
             retrieval_latency_ms=retrieval_latency_ms,
             rerank_latency_ms=rerank_latency_ms,
             model_load_latency_ms=model_load_latency_ms,
+            reranking_requested=reranking_requested,
+            reranking_executed=reranking_executed,
             total_latency_ms=total_latency_ms,
         )

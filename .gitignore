@@ -81,3 +81,13 @@ htmlcov/
 # Logs & Telemetry
 logs/
 *.log
+
+.aeg_workspace/
+.venv
+data
+
+.live_check*
+
+.test_results.log
+
+.verification_diagnostic*

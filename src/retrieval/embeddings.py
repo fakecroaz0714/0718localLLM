@@ -111,6 +111,11 @@ class BGEEmbedder:
         self._max_seq_length: Optional[int] = None
 
     @property
+    def is_loaded(self) -> bool:
+        """Return True if the SentenceTransformer model is currently resident in memory."""
+        return self._model is not None
+
+    @property
     def model(self) -> Any:
         """Lazily load and cache the SentenceTransformer model instance."""
         if self._model is None:

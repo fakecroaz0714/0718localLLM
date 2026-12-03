@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 import json
 import logging
+import re
 import time
 from typing import Any, Optional
 import urllib.error
@@ -63,6 +64,11 @@ class OllamaGenerationResponse:
         load_duration_ms: Time spent loading or switching model weights in milliseconds.
         eval_duration_ms: Time spent evaluating output tokens in milliseconds.
         done: True if generation finished completely.
+        prompt_eval_duration_ms: Prompt evaluation duration in milliseconds.
+        done_reason: Backend termination reason string (e.g., 'stop' or 'length').
+        has_think_tags: True if a closing '</think>' tag was detected and stripped.
+        has_unclosed_think_tag: True if an opening '<think>' tag lacked a closing '</think>'.
+        thinking_text: Optional extracted deliberation text (pre-'</think>' or server thinking field).
     """
 
     response_text: str
@@ -76,6 +82,8 @@ class OllamaGenerationResponse:
     prompt_eval_duration_ms: float = 0.0
     done_reason: Optional[str] = None
     has_think_tags: bool = False
+    has_unclosed_think_tag: bool = False
+    thinking_text: Optional[str] = None
 
     def to_dict(self) -> dict[str, Any]:
         """Convert generation response to a dictionary representation."""
@@ -170,6 +178,8 @@ class OllamaClient:
                     raise OllamaResponseError(f"Ollama returned HTTP status {resp.status}")
                 payload = json.loads(resp.read().decode("utf-8"))
                 return payload.get("models", [])
+        except TimeoutError as exc:
+            raise OllamaTimeoutError(f"Timeout listing models from {url}: {exc}") from exc
         except urllib.error.URLError as exc:
             if isinstance(exc.reason, TimeoutError) or "timed out" in str(exc).lower():
                 raise OllamaTimeoutError(f"Timeout listing models from {url}: {exc}") from exc
@@ -312,9 +322,23 @@ class OllamaClient:
                 prompt_eval_dur_ms = prompt_eval_dur_ns / 1_000_000.0 if prompt_eval_dur_ns else 0.0
 
                 raw_resp = data_resp.get("response", "")
+                server_thinking = data_resp.get("thinking")
+                thinking_text: Optional[str] = str(server_thinking).strip() if server_thinking else None
                 has_think_tag = "</think>" in raw_resp
+                has_unclosed_think = False
+
                 if has_think_tag:
-                    clean_resp = raw_resp.split("</think>")[-1].strip()
+                    pre_think, post_think = raw_resp.rsplit("</think>", 1)
+                    clean_resp = post_think.strip()
+                    stripped_think = re.sub(r"<think>", "", pre_think, flags=re.IGNORECASE).strip()
+                    if stripped_think and not thinking_text:
+                        thinking_text = stripped_think
+                elif re.search(r"<think>", raw_resp, re.IGNORECASE):
+                    has_unclosed_think = True
+                    pre_open, after_open = re.split(r"<think>", raw_resp, maxsplit=1, flags=re.IGNORECASE)
+                    clean_resp = pre_open.strip()
+                    if after_open.strip() and not thinking_text:
+                        thinking_text = after_open.strip()
                 else:
                     clean_resp = raw_resp.strip()
 
@@ -330,7 +354,14 @@ class OllamaClient:
                     prompt_eval_duration_ms=prompt_eval_dur_ms,
                     done_reason=data_resp.get("done_reason"),
                     has_think_tags=has_think_tag,
+                    has_unclosed_think_tag=has_unclosed_think,
+                    thinking_text=thinking_text,
                 )
+
+        except TimeoutError as exc:
+            raise OllamaTimeoutError(
+                f"Request to Ollama timed out after {self.timeout_seconds}s: {exc}"
+            ) from exc
 
         except urllib.error.HTTPError as exc:
             body = exc.read().decode("utf-8", errors="replace")

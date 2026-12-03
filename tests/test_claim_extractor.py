@@ -776,3 +776,82 @@ def test_starts_with_noun_or_pronoun_helper(extractor: ClaimExtractor) -> None:
 
 def test_refusal_phrase_verifiability(extractor: ClaimExtractor) -> None:
     assert extractor._is_verifiable_claim("The provided evidence does not contain sufficient information.") is False
+
+
+# ---------------------------------------------------------------------------
+# 10. Step 4 Regression Tests: Predicates, Fragments, & Outcome Eligibility
+# ---------------------------------------------------------------------------
+
+
+def test_historical_exp04_hash_properties_sentence_is_verifiable(extractor: ClaimExtractor) -> None:
+    """Exact EXP-04 cryptographic hash properties answer must be extracted as a verifiable claim."""
+    exp04_answer = (
+        "The essential functional and security properties of a cryptographic hash function "
+        "include deterministic output [S1], fixed-length digest [S1], fast computation [S1], "
+        "pre-image resistance [S1], second pre-image resistance [S1], and collision resistance [S1]."
+    )
+    claims = extractor.extract_claims(exp04_answer)
+
+    assert len(claims) == 1
+    assert claims[0].is_verifiable is True
+    assert claims[0].source_citations == ["S1"]
+    assert "include deterministic output" in claims[0].text
+    assert "collision resistance" in claims[0].text
+    assert extractor.classify_exclusion_reason(claims[0]) is None
+
+
+def test_include_includes_and_academic_predicates_verifiable(extractor: ClaimExtractor) -> None:
+    """Representative include/includes and academic predicates classify as verifiable claims."""
+    sentences = [
+        "Key consensus properties include safety and liveness under partial synchrony [S1].",
+        "The hybrid retriever includes BM25 lexical matching and FAISS dense search [S2].",
+        "A cryptographic hash function defines a deterministic fixed-length mapping [S1].",
+        "Decentralized validation enhances Byzantine fault tolerance [S1].",
+        "Tokenization identifies frequent subword boundaries across training corpora [S3].",
+    ]
+    for s in sentences:
+        claims = extractor.extract_claims(s)
+        assert len(claims) == 1
+        assert claims[0].is_verifiable is True
+
+
+def test_nonfactual_fragments_and_questions_remain_excluded(extractor: ClaimExtractor) -> None:
+    """Fragments lacking active predicates, meta lines, and questions must stay non-verifiable."""
+    fragments = [
+        "Deterministic output, fixed-length digest, and collision resistance.",
+        "Essential functional and security properties of hash functions.",
+        "Key advantages of blockchain systems [S1].",
+        "In summary,",
+        "Does collision resistance prevent identical hash digests?",
+    ]
+    for frag in fragments:
+        claims = extractor.extract_claims(frag)
+        assert all(c.is_verifiable is False for c in claims)
+
+
+def test_ineligible_generation_outcomes_produce_empty_claims(extractor: ClaimExtractor) -> None:
+    """Fatal error, reasoning-only, empty, and uncertain outcomes yield zero extracted claims."""
+    from src.generation.generator import GenerationOutcome
+
+    for bad_outcome in (
+        GenerationOutcome.ERROR,
+        GenerationOutcome.REASONING_ONLY,
+        GenerationOutcome.EMPTY_FINAL,
+        GenerationOutcome.UNCERTAIN,
+    ):
+        res = GroundedGenerationResult(
+            query="List hash properties.",
+            answer="Hash properties include collision resistance [S1].",
+            sources=[],
+            retrieval_strategy="hybrid",
+            retrieval_latency_ms=1.0,
+            generation_latency_ms=5.0,
+            model_load_latency_ms=0.0,
+            total_latency_ms=6.0,
+            prompt_tokens=10,
+            completion_tokens=10,
+            model_name="qwen3:4b",
+            outcome=bad_outcome,
+            fatal_error="timeout" if bad_outcome == GenerationOutcome.ERROR else None,
+        )
+        assert extractor.extract_claims(res) == []

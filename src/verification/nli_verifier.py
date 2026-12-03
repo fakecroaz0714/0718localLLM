@@ -258,7 +258,11 @@ class NLIVerifier:
             raise ModelLoadError(err_msg) from exc
 
     def unload_model(self) -> None:
-        """Unload model and tokenizer, trigger garbage collection, and release MPS caches."""
+        """Clear model/tokenizer references, reset load telemetry, and release allocator cache.
+
+        Note: Calling ``torch.mps.empty_cache()`` only releases cached allocator memory
+        after Python references are cleared; it never unloads live Python model objects.
+        """
         if self._is_injected:
             # Injected mock objects for unit testing are not wiped
             return
@@ -267,6 +271,9 @@ class NLIVerifier:
         self._tokenizer = None
         self._id2label = None
         self._label2id = None
+        self.model_load_latency_ms = 0.0
+        self.total_inference_latency_ms = 0.0
+        self.last_memory_snapshot = {}
 
         gc.collect()
         if self.device_name == "mps" and hasattr(torch, "mps") and hasattr(torch.mps, "empty_cache"):

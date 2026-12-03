@@ -30,6 +30,7 @@ from src.verification.pipeline import (
     AnswerVerificationResult,
     ClaimPipelineResult,
     ClaimVerificationPipeline,
+    ExcludedClaimDiagnostic,
 )
 
 __all__ = [
@@ -40,6 +41,7 @@ __all__ = [
     "ClaimVerificationResult",
     "ClaimPipelineResult",
     "ClaimVerificationPipeline",
+    "ExcludedClaimDiagnostic",
     "ClaimVerificationVerdict",
     "EvidenceAligner",
     "EvidenceAlignment",

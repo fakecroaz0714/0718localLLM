@@ -746,3 +746,42 @@ def test_virtual_memory_psutil_exception(router: AdaptiveRetrievalRouter) -> Non
     with patch("psutil.virtual_memory", side_effect=RuntimeError("vm error")):
         snapshot = router.check_resources()
         assert snapshot.available_memory_mb is None
+
+
+def test_routed_result_explicit_rerank_execution_flags(mock_retriever: MockHybridRetriever) -> None:
+    """Explicit reranking_requested/reranking_executed flags reflect actual execution cleanly."""
+    complex_q = "How does IndexFlatIP similarity scoring differ from bm25_rank weighting in AEG-RAG?"
+
+    # 1. Unloaded reranker under allow_reranker_cold_start=False -> requested=True, executed=False
+    cold_reranker = MockReranker(is_loaded=False)
+    router_cold = AdaptiveRetrievalRouter(
+        hybrid_retriever=mock_retriever,
+        reranker=cold_reranker,
+    )
+    router_cold.allow_reranker_cold_start = False
+    res_cold = router_cold.route_and_retrieve(complex_q)
+    assert res_cold.strategy == RetrievalStrategy.HYBRID
+    assert res_cold.decision.initial_strategy == RetrievalStrategy.HYBRID_RERANKED
+    assert res_cold.decision.skipped_due_to_cold_start is True
+    assert res_cold.reranking_requested is True
+    assert res_cold.reranking_executed is False
+    assert cold_reranker.rerank_called is False
+
+    # 2. Loaded reranker -> requested=True, executed=True
+    warm_reranker = MockReranker(is_loaded=True)
+    router_warm = AdaptiveRetrievalRouter(
+        hybrid_retriever=mock_retriever,
+        reranker=warm_reranker,
+    )
+    router_warm.allow_reranker_cold_start = False
+    res_warm = router_warm.route_and_retrieve(complex_q)
+    assert res_warm.strategy == RetrievalStrategy.HYBRID_RERANKED
+    assert res_warm.reranking_requested is True
+    assert res_warm.reranking_executed is True
+    assert warm_reranker.rerank_called is True
+
+    # 3. Dynamic reranker=None fallback or empty candidate pool -> executed=False
+    with patch.object(router_warm.hybrid_retriever, "retrieve", return_value=[]):
+        res_empty = router_warm.route_and_retrieve(complex_q)
+        assert res_empty.reranking_requested is True
+        assert res_empty.reranking_executed is False
